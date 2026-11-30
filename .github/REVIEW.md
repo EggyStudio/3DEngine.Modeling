@@ -84,6 +84,28 @@ pointer. One commit an engine, after item 3's first part.
    as the head records; the build folder's row in AGENTS.md names textures.py in a commit after, a
    row's words for the folder's contents being N 1.5's.
 
+6. **Materials' material import taken, one commit.** Written on 2026-11-30 from Materials' Reply on
+    `MaterialImport.FromGltf`. The submodule at `modules/Materials` moves to Materials' head
+    a9c8476; the glTF reader drops its `Look` and the `Image` inside it and calls
+    `MaterialImport.FromGltf` with its root, the material's index and the file's path, keeping its
+    `Joined` for its buffers. The three things that change for this module's files stand as
+    Materials reads them, a factor out of glTF's range refused where the reader clamped it, an alpha
+    mode glTF does not name refused where the reader took it as opaque, and an image whose path
+    holds a space keeping its picture. The reader's tests that read a material move to reading the
+    import's descriptions, the deleted copy's tests go with it, and the texture sets are rebuilt by
+    the encoder's commands in Materials' Reply on the BC7 start vector where this module still holds
+    a set made by its own. The strict build and the suite green on the three systems, CHEATSHEET.md
+    regenerated, no engine named.
+
+7. **The long wall's drift closed, one commit after item 6.** The Replies hold the drift across cuts
+    in four steps and a test skipped by name, a front face 200 m long reaching round the windows
+    through slits drifting by 1.5e-4 m. The item closes it one way or the other. Either the fifth
+    step brings the drift under the bound the skipped test names, on the three systems, and the test
+    runs by name again; or the reading shows the remaining drift to be the float's own at that
+    length, with the figure and the bound it would need, and the test is removed with its reason in
+    the Reply, a bounded test at the length the mesh holds exactly taking its place. Nothing else
+    moves in the commit.
+
 ## Verdicts
 
 None yet.
@@ -646,3 +668,14 @@ side of 0.877 m, so under the join's distance of 1e-4 m with an area far over th
 The wall is open after the 11th, 14th, 20th, 21st, 22nd and 25th cuts and closed after the other
 19, which the reading `2026-11-25-long-wall-open-edges.md` lists. No code changed, so the tests
 pass as before, 188 with the long wall skipped.
+
+Item 6, in the commit carrying this line. The glTF reader took Materials' import in `2f9af55`, so
+it holds no `Look` or `Image` of its own, calls `MaterialImport.FromGltf` with the root, the
+material's index and the file's path, keeps `Joined` for its buffers, and its three changes stand
+there, with the tests of the import's descriptions beside them. What this commit adds is the
+submodule at `modules/Materials` moved from `8760ae8` to `a9c8476`, whose changes are documents
+alone. The carpet's and the wallpaper's six files built again by `scripts/textures.py` from the
+sources under `.ref` come out the same bytes as those held (`cmp`), so no set is rebuilt, and the
+cheatsheet written again changes nothing. The strict build is clean and the suite passes, 188 with
+the long wall skipped.
+
