@@ -95,7 +95,10 @@ pointer. One commit an engine, after item 3's first part.
     import's descriptions, the deleted copy's tests go with it, and the texture sets are rebuilt by
     the encoder's commands in Materials' Reply on the BC7 start vector where this module still holds
     a set made by its own. The strict build and the suite green on the three systems, CHEATSHEET.md
-    regenerated, no engine named.
+    regenerated, no engine named. Done at 51fcbc5 on 2026-11-30, pushed at 17:30 and green on the
+    three systems before 18:25; the reader had taken the import in an earlier commit, so the commit
+    moves the pin to a9c8476 and records the import and the sets standing byte for byte, 188 tests
+    and 1 skipped.
 
 7. **The long wall's drift closed, one commit after item 6.** The Replies hold the drift across cuts
     in four steps and a test skipped by name, a front face 200 m long reaching round the windows
@@ -104,7 +107,15 @@ pointer. One commit an engine, after item 3's first part.
     runs by name again; or the reading shows the remaining drift to be the float's own at that
     length, with the figure and the bound it would need, and the test is removed with its reason in
     the Reply, a bounded test at the length the mesh holds exactly taking its place. Nothing else
-    moves in the commit.
+    moves in the commit. Ruled on 2026-11-30 from the reading in the Replies, neither way holding.
+    The crossings lie off their lines by up to 3e-3 m because the front face, one polygon of over a
+    hundred corners, is cut into long triangles, so the fix is the cut. A face is partitioned so
+    that no crossing of a later cut lies off the line it was made on by more than the join, by
+    shorter triangles or by the join following a corner to its line, whichever the reading shows
+    holds at 256 m, in one commit with the test running by name again. The pinned meshes of other
+    tests are re-recorded in that commit, each shown in the Reply unchanged in its vertex set within
+    1e-6 m, its area, its volume and its closedness, so the pins move by the cut alone. A change of
+    the module's design is not asked, so the step is this review's, not a choice above it.
 
 ## Verdicts
 
@@ -679,3 +690,17 @@ sources under `.ref` come out the same bytes as those held (`cmp`), so no set is
 cheatsheet written again changes nothing. The strict build is clean and the suite passes, 188 with
 the long wall skipped.
 
+
+Item 7, in the commit carrying this line. The ruling stands and the fix is the cut. A boolean's
+faces are cut into triangles for the partition by the ear with the shortest diagonal, the first of
+those the same length, and not the first ear, which cut the front of a wall with many windows into
+a fan of long thin triangles from one corner, whose crossings with a later cut lay off the line
+they were made on by up to 3e-3 m, and left edges used twice. Cutting 25 windows one after another
+into a box 3 m high and 0.2 m deep, the cuts left open of 25 were 0 at 30 m, 1 at 60 m, 0 at 80,
+100 and 120 m, 21 at 150 m, 6 at 200 m and 9 at 256 m, and are 0 at every one of them now, the
+volume at 256 m within 6e-6 of the wall's less the windows. Tried and left out: welding a piece's
+point onto the second solid's corner (closed 200 m and 256 m, not 60 m or 150 m, and not needed
+once the cut is shorter), and halving any triangle with a side over 16 m or 32 m, which left
+13 to 22 cuts of 25 open. The test runs by name again, now at 60, 150, 200 and 256 m and after
+each cut. No pinned mesh moved: the suite passes, 192 with none skipped, with no test edited
+but this one, so no vertex set, area, volume or closedness differs from what it was.

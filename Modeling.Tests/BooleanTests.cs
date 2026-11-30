@@ -287,19 +287,25 @@ public sealed class BooleanTests : IDisposable
         Assert.InRange(wall.FaceCount, 6, 10 + 8 * 25);
     }
 
-    [Fact(Skip = "Open: a wall of 200 m with 25 windows keeps 3 open edges where a slit's triangles thinner than the epsilon are left out; REVIEW.md's Replies hold the reading.")]
-    public void A_Long_Wall_With_Many_Windows_Stays_Closed_With_Its_Volume()
+    [Theory]
+    [InlineData(60)]
+    [InlineData(150)]
+    [InlineData(200)]
+    [InlineData(256)]
+    public void A_Long_Wall_With_Many_Windows_Stays_Closed_With_Its_Volume(int length)
     {
-        // The windows of the wall above along a wall of 200 m, whose front reaches far past them.
-        var lines = new List<string> { "box 200 3 0.2" };
+        // The windows of the wall above along walls from 60 m to 256 m, whose front reaches far
+        // past them, each cut closing the wall, since a front cut into long triangles by the
+        // first ear left a window's corner off its line by more than the join.
+        var lines = new List<string> { $"box {length} 3 0.2" };
         for (int i = 0; i < 25; i++)
         {
             lines.Add("select +z");
             lines.Add($"cut window 0.5 0.5 {(1 + i * 0.9f).ToString(System.Globalization.CultureInfo.InvariantCulture)} 1");
+            Assert.Equal(0, EditMesh.FromRecipe(string.Join("\n", lines)).OpenEdges);
         }
         var wall = EditMesh.FromRecipe(string.Join("\n", lines));
 
-        Assert.Equal(0, wall.OpenEdges);
-        Assert.Equal(200 * 3 * 0.2f - 25 * 0.5f * 0.5f * 0.2f, wall.Volume, 1e-2f);
+        Assert.Equal(length * 3 * 0.2f - 25 * 0.5f * 0.5f * 0.2f, wall.Volume, 1e-2f);
     }
 }

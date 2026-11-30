@@ -262,7 +262,10 @@ public sealed partial class EditMesh
         foreach (var face in mesh._faces)
         {
             var points = face.Corners.Select(corner => mesh._positions[corner]).ToArray();
-            var triangles = EarClipping.Cut(points, mesh.Newell(face.Corners));
+            // The shortest diagonal at each ear, since the first ear of a front with many windows
+            // cuts it into long thin triangles, whose crossings with a later cut are off their
+            // lines.
+            var triangles = EarClipping.Cut(points, mesh.Newell(face.Corners), shortest: true);
             var source = new Csg.Source(mesh._slots[face.Slot], face.Smooth, second, mesh._looks[face.Slot], mesh.FitOf(face));
             for (int t = 0; t < triangles.Length; t += 3)
             {

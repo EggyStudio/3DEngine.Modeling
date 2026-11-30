@@ -16,7 +16,11 @@ namespace Modeling;
 /// <para>
 /// The ear cut is the first in the order of the corners left, from the first, so the same face is
 /// cut into the same triangles wherever it is cut, and a recipe that triangulates and then picks a
-/// face by its index picks the same one each time it runs. A face left with no ear, which only one
+/// face by its index picks the same one each time it runs. A boolean asks for the ear with the
+/// shortest diagonal instead, the first of those the same length, so a face of a hundred corners
+/// is not cut into a fan of long thin triangles from one corner, whose crossings with a later cut
+/// land off the lines they belong to by more than the join, as a wall of 200 m with windows cut
+/// along it left open. A face left with no ear, which only one
 /// whose corners double back on themselves is, is finished as a fan of what is left, so every face
 /// of n corners gives n - 2 triangles.
 /// </para>
@@ -28,7 +32,10 @@ internal static class EarClipping
     /// </summary>
     /// <param name="corners">The face's corners, in order round it.</param>
     /// <param name="normal">The way it faces, of any length.</param>
-    public static int[] Cut(ReadOnlySpan<Vector3> corners, Vector3 normal)
+    /// <param name="shortest">
+    /// Whether the ear cut is the one whose diagonal is shortest, and not the first.
+    /// </param>
+    public static int[] Cut(ReadOnlySpan<Vector3> corners, Vector3 normal, bool shortest = false)
     {
         var count = corners.Length;
         var triangles = new int[(count - 2) * 3];
@@ -44,8 +51,13 @@ internal static class EarClipping
         while (left.Count > 3)
         {
             var cut = -1;
-            for (int i = 0; i < left.Count && cut < 0; i++)
-                if (IsEar(flat, left, i)) cut = i;
+            var best = float.MaxValue;
+            for (int i = 0; i < left.Count && (shortest || cut < 0); i++)
+            {
+                if (!IsEar(flat, left, i)) continue;
+                var diagonal = (flat[left[(i + left.Count - 1) % left.Count]] - flat[left[(i + 1) % left.Count]]).LengthSquared();
+                if (!shortest || diagonal < best) (cut, best) = (i, diagonal);
+            }
 
             // Nothing turns the face's way with nothing inside it, so what is left doubles back on
             // itself, and a fan of it gives the count of triangles if not their shape.

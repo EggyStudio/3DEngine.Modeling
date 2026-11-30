@@ -6,6 +6,13 @@ under `.github/assets/readings` as WebP files named by their day, each on the da
 the notes written beside them as Markdown files named the same way. A line under Done names the item
 of .github/REVIEW.md or .github/REVIEW-ARCHIVE.md and the commit that closed it.
 
+## 2026-11-30
+
+Commits that day
+
+- `51fcbc5` The Materials submodule moves to its newest commit, which changes documents alone, and
+  the glTF reader and the texture sets are recorded as already standing on its import and encoder.
+
 ## 2026-11-25
 
 Where the open edges of the wall of 200 m lie, measured by cutting its windows one after another
@@ -22,18 +29,18 @@ each cut.
 | Cuts after which it is closed | the other 19 |
 
 The triangle lies on the front face, along the top line of a window at y = 1.5, which the corner at
-x = 12.95 has left by 7e-5 m. A window's corners drift off its line by less than the join's
-distance, 1e-4 m, and the drifted corner and its neighbors on the line make a triangle whose
-height is under that distance while its area is far over the partition's 1e-12. So the partition
-keeps it, the join takes its three points for a line, and the face it was is not built. The count of
-vertices within 1e-3 m of the top line but off it grows with the cuts (1 after the 3rd, 3 after the
-10th, 5 after the 14th and 6 after the 25th), so the drift is the corners, not one cut.
+x = 12.95 has left by 7e-5 m. Its height is under the join's distance, 1e-4 m, while its area is
+far over the partition's 1e-12, so the partition keeps it where the join would take its three
+points for a line. The count of vertices within 1e-3 m of the top line but off it grows with the
+cuts, 1 after the 3rd, 3 after the 10th, 5 after the 14th and 6 after the 25th, so the drift is
+in the windows' corners and not in one cut. The wall is closed again after the 12th cut and the
+23rd, so what is open depends on the faces a cut happens to make of the front, which this
+measure does not follow further.
 
-The wall closes again after the 12th cut and the 23rd, since a later cut cuts the front face anew
-and the triangle's points fall into other faces, which says the fault is the partition leaving out
-a face by area alone, not what a cut builds. The measure to take next is the partition skipping a
-triangle by its height over its longest side against the join's distance beside its area, which
-the earlier readings' bound of ten epsilons did for the epsilon and not for the join.
+Commits that day
+
+- `e34aad6` The long wall's three open edges are located on the front face and written up as a
+  reading, and the norm text now asks captures to be smooth.
 
 ## 2026-11-22
 
