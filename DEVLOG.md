@@ -40,8 +40,16 @@ Three panels of a cylinder of 1 m radius and 5,000 sides cut through its middle 
 volume 3.1416 to 2.9816 cubic meters, then its top cap from above as 2 faces, and the 0.4 m square
 hole in it.
 
+![](.github/assets/readings/2026-12-02-item-14-sphere-cut.webp)
+Three panels of a sphere of 47 rings and 94 sides cut through both poles by a box of 0.5 by 0.5 m:
+the solid from an angle, 4,418 faces before and 3,746 after, 0 open edges and its volume 4.1810 to
+3.6918 cubic meters, then the top pole from above with the 2 faces thinner than the join circled
+there, and one of them at 0.0004 m across with the faces round it.
+
 Commits that day
 
+- `b1834ac` A cylinder cut by a box keeps its cap closed at any count of sides, since a convex face
+  goes to the boolean whole.
 - `349ac95` A boolean's ear cut, mend, grouping and join no longer grow with the square or cube of
   the count, and its tree no longer recurses.
 - `66c7618` Sphere, torus, capsule, column, roof and railing join the primitives, with a street of

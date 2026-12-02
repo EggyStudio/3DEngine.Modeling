@@ -231,12 +231,10 @@ public sealed partial class EditMesh
         var flaps = faces.Select((face, index) => (Key: string.Join(',', face.Corners.Order()), index))
             .GroupBy(face => face.Key).Where(group => group.Count() == 2)
             .SelectMany(group => group.Select(face => face.index)).ToHashSet();
-        foreach (var (corners, source) in faces.Where((_, index) => !flaps.Contains(index)))
+        var kept = faces.Where((_, index) => !flaps.Contains(index)).ToList();
+        var thin = Slivers(kept.Select(face => face.Corners).ToList(), join);
+        foreach (var (corners, source) in kept.Where((_, index) => !thin.Contains(index)))
         {
-            // A piece thinner than the join's distance, its area over its longest side, is a sliver
-            // the partition left along a line, which would run that line both ways and split again
-            // at every later cut, so it is left out.
-            if (Thickness(corners) < join) continue;
             var uvs = source.Uvs is { } map ? corners.Select(corner => map.At(_positions[corner])).ToArray() : null;
             var face = AddFace(corners, SlotIndex(source.Slot, source.Look), source.Smooth, uvs);
             if (!source.Second) continue;
@@ -246,8 +244,45 @@ public sealed partial class EditMesh
         Compact([]);
     }
 
-    // A mesh's faces as convex polygons for the partition, each face cut into triangles, with what
-    // it came from.
+    // The faces thinner than the join's distance, their area over their longest side, which are
+    // slivers the partition left along a line, and would run that line both ways and split again at
+    // every later cut. A sliver is left out only where the faces across all its edges are slivers
+    // too, so no edge is left with one face. A small triangle between two crossings, as a sphere's
+    // pole ring and a box's wall leave, has solid faces across its edges and stays.
+    private HashSet<int> Slivers(List<int[]> faces, double join)
+    {
+        var thin = Enumerable.Range(0, faces.Count).Where(face => Thickness(faces[face]) < join).ToHashSet();
+        if (thin.Count == 0) return thin;
+
+        var across = new Dictionary<(int, int), List<int>>();
+        for (int face = 0; face < faces.Count; face++)
+            for (int i = 0; i < faces[face].Length; i++)
+            {
+                var edge = (faces[face][i], faces[face][(i + 1) % faces[face].Length]);
+                if (!across.TryGetValue(edge, out var uses)) across[edge] = uses = [];
+                uses.Add(face);
+            }
+
+        // A thin face with a face across one of its edges that is not thin is kept, which may
+        // keep another that had only it across an edge, until none changes.
+        bool changed;
+        do
+        {
+            changed = false;
+            foreach (var face in thin.ToArray())
+                for (int i = 0; i < faces[face].Length; i++)
+                {
+                    var reverse = (faces[face][(i + 1) % faces[face].Length], faces[face][i]);
+                    if (across.TryGetValue(reverse, out var uses) && uses.All(thin.Contains)) continue;
+                    thin.Remove(face);
+                    changed = true;
+                    break;
+                }
+        }
+        while (changed);
+        return thin;
+    }
+
     // A face's area over its longest side, how thin it is across that side.
     private double Thickness(int[] corners)
     {
@@ -308,6 +343,8 @@ public sealed partial class EditMesh
         return (points, new Csg.Plane(normal, offset));
     }
 
+    // A mesh's faces as convex polygons for the partition, each face whole where it is convex and
+    // cut into triangles where not, with what it came from.
     private static IEnumerable<Csg.Polygon> Polygons(EditMesh mesh, bool second)
     {
         foreach (var face in mesh._faces)

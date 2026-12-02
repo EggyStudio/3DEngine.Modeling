@@ -59,6 +59,28 @@ public sealed class ScaleTests
         Assert.True(clock.ElapsedMilliseconds < Budget, $"the boolean took {clock.ElapsedMilliseconds} ms");
     }
 
+    [Theory]
+    [InlineData(27, 54)]
+    [InlineData(47, 94)]
+    [InlineData(70, 141)]
+    public void A_Box_Cut_Through_A_Sphere_Leaves_Every_Edge_With_Two_Faces_Within_Its_Budget(int rings, int sides)
+    {
+        var mesh = new EditMesh();
+        mesh.Sphere(1, rings, sides);
+        var volume = mesh.Volume;
+
+        var clock = Stopwatch.StartNew();
+        mesh.Subtract("box 0.5 3 0.5 at 0.75 -1 0.75");
+        clock.Stop();
+
+        // The box goes through both poles, where the walls of the cut meet the sphere's ring of
+        // triangles in triangles thinner than the join, which each have a face of the cut across
+        // their edges and so stay, or the edges of their neighbors are left with one face.
+        Assert.Equal(0, mesh.OpenEdges);
+        Assert.InRange(volume - mesh.Volume, 0.4f, 0.6f);
+        Assert.True(clock.ElapsedMilliseconds < Budget, $"the boolean took {clock.ElapsedMilliseconds} ms");
+    }
+
     [Fact]
     public void A_Box_Cut_Through_A_Sphere_Of_Five_Thousand_Faces_Is_Done_Within_Its_Budget_On_A_Small_Stack()
     {

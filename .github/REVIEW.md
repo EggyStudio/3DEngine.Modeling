@@ -156,6 +156,14 @@ pointer. One commit an engine, after item 3's first part.
     at 5,000. The convex-solid tree's quadratic chain stays as recorded under item 12 until a host
     needs more than about twenty thousand faces in one operand. One commit.
 
+14. **A sphere cut by a box closes as a cylinder does.** Chosen on 2026-12-02 from item 13's
+    reading. The sphere of about thirty-seven thousand faces cut by a box left three open edges
+    where the cylinder left none, read before item 13's mend and not since; the reading says whether
+    the mend closes it, and where it does not, the cause at those three edges (a face the join
+    loses, a tolerance at a pole, a sliver the mend makes) and the mend, held by a test that every
+    edge of the result has two faces at the sphere's three sizes and a capture of the cut. One
+    commit.
+
 ## Verdicts
 
 None yet.
@@ -862,3 +870,25 @@ volume, and the strict build is clean. The tests are one theory, `ScaleTests`, a
 is in `.github/assets/readings`. The sphere of 37,000 faces that item 12's Reply says has 3 open
 edges was not measured again. The quadratic chain of a convex solid's tree stays as item 12's
 Reply records it.
+
+Item 14, the sphere's open edges, in one commit. Item 13's mend does not close them: it changed
+the cut before the tree for a face that is one convex polygon, and the sphere's faces are quads and
+triangles that were never cut that way. The sphere of 37,000 faces, 136 rings of 272 sides, is
+closed after this item, 36,992 faces to 30,612 and 0 open edges, but the cause was not in the join
+or at a pole's tolerance. Spheres of 31, 74, 94, 118, 134, 141 and 190 sides were cut through both
+poles by a box, and those of an odd count of rings left 12 open edges, 47 by 94 and 70 by 141
+among them. At each pole the box's wall meets the ring of triangles round the pole, and the cut
+leaves 2 triangles at each, 0.0004 m long and 0.0001 m wide, whose area over their longest side is
+8.7e-5, which is under the join's 1e-4. The filter that drops faces thinner than the join, kept
+for the slivers a partition leaves along a line, dropped those 4, and each took with it the
+partner of 3 edges, 12 in all. The filter drops a thin face only where every edge of it has a
+face across it that is thin too, again and again until none changes, so a sliver of a line, whose
+neighbors are slivers, goes as before and a small triangle between two solid faces stays. No
+vertex, face or volume of the suite's meshes moved and the 256 tests that stood are the same; with
+the old filter the two larger of the new tests fail on open edges. The test is a theory in
+`ScaleTests` at 27 by 54, 47 by 94 and 70 by 141, 1,300, 4,400 and 9,900 faces, holding 0 open
+edges, the volume and the budget, and the 18,000 faces of 95 by 190 closed in a release run but
+took 36 s in a debug build against the budget of 30 s, so it is not in the theory. The cylinders
+at 1,000 and 5,000 sides are still closed. The capture is in `.github/assets/readings`, the sphere
+cut and a pole with one of the thin faces. The 37,000 faces take 28 s in a release build, which is
+the chain of the tree item 12's Reply records and not changed here.
