@@ -47,7 +47,8 @@ public sealed class CommandUsageTests : IDisposable
         [
             "model.select crate all", "model.select crate none", "model.select crate invert", "model.select crate face 0 1",
             "model.select crate add face 2", "model.select crate remove +y", "model.select crate +y", "model.select crate edge 0 1",
-            "model.select crate box 0 0 0 2 2 2", "model.select crate slot default",
+            "model.select crate box 0 0 0 2 2 2", "model.select crate slot default", "model.select crate loop 0 1",
+            "model.select crate add ring 0 1", "model.select crate face 0; model.select crate linked", "model.select crate remove sharp 45",
         ],
         ["model.move"] = ["model.move crate 0 1 0"],
         ["model.rotate"] = ["model.rotate crate y 90", "model.rotate crate x 90", "model.rotate crate z 90", "model.rotate crate 0 1 0 45 at 1 1 1"],
@@ -67,6 +68,7 @@ public sealed class CommandUsageTests : IDisposable
         ["model.join"] = ["model.join crate models/pillar.model"],
         ["model.import"] = ["model.import crate models/lid.gltf"],
         ["model.bevel"] = ["model.select crate edge 0 1; model.bevel crate 0.1", "model.select crate edge 0 1; model.bevel crate 0.1 2"],
+        ["model.slide"] = ["model.select crate edge 0 1; model.loopcut crate 0.5; model.slide crate 0.25"],
         ["model.loopcut"] = ["model.select crate edge 0 1; model.loopcut crate 0.5"],
         ["model.subdivide"] = ["model.select crate +y; model.subdivide crate", "model.select crate +y; model.subdivide crate 2"],
         ["model.bridge"] = ["model.box crate 1 1 1 at 3 0 0; model.select crate box 2 0 0 2 2 2; model.select crate add box 3 0 0 3 1 1; model.bridge crate"],

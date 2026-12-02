@@ -108,7 +108,7 @@ public sealed class ModelCommands
         yield return Operation("ramp", "Adds a ramp rising along Z.", $"<rise> <run> <width> {Placed}", makes: true);
         yield return Operation("tube", "Adds a tube along a chain of points, round about each by its radius.", "<sides> [wrap <around> <along> [radius]] (<x y z radius>)...", makes: true);
         yield return Operation("select", "Selects faces, edges or vertices by what they are or where they lie.",
-            "(all | none | invert | [(add | remove)] (face (<face>)... | edge (<a b>)... | <side> | box <x0 y0 z0 x1 y1 z1> | slot <slot>))");
+            "(all | none | invert | linked | [(add | remove)] (face (<face>)... | edge (<a b>)... | loop <a b> | ring <a b> | sharp <degrees> | <side> | box <x0 y0 z0 x1 y1 z1> | slot <slot>))");
         yield return Operation("move", "Moves the selection.", Point);
         yield return Operation("rotate", "Turns the selection.", $"{Axis} <degrees> [at <x y z>]");
         yield return Operation("scale", "Scales the selection.", "(<factor> | <x y z>) [at <x y z>]");
@@ -127,6 +127,7 @@ public sealed class ModelCommands
         yield return Operation("join", "Adds another model from its recipe's file.", "<path>", makes: true);
         yield return Operation("import", "Adds the meshes of a model file as faces.", "<path>", makes: true);
         yield return Operation("bevel", "Bevels the selected edges.", "<width> [<segments>]");
+        yield return Operation("slide", "Slides the selected loop or chain of edges along the faces beside it.", "<factor>");
         yield return Operation("loopcut", "Cuts a ring of faces through the selected edge.", "<fraction>");
         yield return Operation("subdivide", "Cuts each selected face into smaller ones.", "[<cuts>]");
         yield return Operation("bridge", "Joins two selected loops of edges by a band of faces.", "");

@@ -69,6 +69,11 @@ void Bridge();                                           // Joins the loops roun
 void Fill();                                             // Closes each hole whose edges all have both ends selected with one face, which is selected after
 void Dissolve();                                         // Joins each region of selected faces into one face round it, taking away the edges and the vertices inside it
 void DissolveEdges();                                    // Takes away each selected edge that two faces run along, joining the faces on either side into one
+void SelectLoop(int a, int b, SelectionMode mode = SelectionMode.Replace);  // Selects the loop of edges that runs on from an edge straight through each vertex where four edges meet, both ways, until it comes round to the edge or can go no further
+void SelectRing(int a, int b, SelectionMode mode = SelectionMode.Replace);  // Selects the faces of the ring that runs through an edge, each four-cornered face from the edge to the one across it and on through the face beyond, both ways, with their corners
+void SelectLinked();                                     // Adds to the selection every face that joins it, through a vertex it holds or a vertex of a face already added, so a piece of the mesh is selected whole from one face or one vertex
+void SelectSharp(float degrees, SelectionMode mode = SelectionMode.Replace);  // Selects the vertices of each edge two faces run along whose normals lean from one another by more than an angle
+void Slide(float factor);                                // Slides each selected loop or chain of edges along the faces beside it, each vertex a fraction of the way along the edge that leaves it across the faces, toward one side for a positive factor and the other for a negative
 EditMesh Modified();                                     // The mesh with every modifier applied in order, this mesh itself where there is none, made again only after a change
 void ModifierMirror(string axes, Vector3 pivot = default);  // Adds a modifier that mirrors the mesh across the planes through a pivot square to each axis named, x, y or z, one after another
 void ModifierArray(int count, Vector3 offset);           // Adds a modifier that repeats the mesh a number of times in all, each copy an offset further on

@@ -88,8 +88,8 @@ file starts with `model 1` and ends in `.model`.
 An engine's console takes the model commands from `ModelCommands`, made over a `ModelStore` of
 the engine's files and the engine's `IModelScene`, by registering every `ModelCommand` of
 `ModelCommands.All` under its name, its summary and its usage, and running a line with
-`ModelCommand.Run` or `ModelCommands.Run`. `ModelCommands.All` holds 57 commands, 11 that make,
-name, read, write, show and forget a model and one for each of the recipe's 46 operations, each
+`ModelCommand.Run` or `ModelCommands.Run`. `ModelCommands.All` holds 58 commands, 11 that make,
+name, read, write, show and forget a model and one for each of the recipe's 47 operations, each
 answering a `CommandAnswer` whose `Code` a console that names its failures takes as it is. A
 program names its own meshes in the store with `ModelStore.Name`, so they answer to the commands.
 
@@ -256,7 +256,7 @@ The operations and their lines are these.
 - `room <x y z> <thickness> [at <x y z>] [center]`, adds a hollow room.
 - `ramp <rise> <run> <width> [at <x y z>] [center]`, adds a ramp rising along Z.
 - `tube <sides> [wrap <around> <along> [radius]] (<x y z radius>)...`, adds a tube along a chain of points, round about each by its radius.
-- `select (all | none | invert | [(add | remove)] (face (<face>)... | edge (<a b>)... | <side> | box <x0 y0 z0 x1 y1 z1> | slot <slot>))`, selects faces, edges or vertices by what they are or where they lie.
+- `select (all | none | invert | linked | [(add | remove)] (face (<face>)... | edge (<a b>)... | loop <a b> | ring <a b> | sharp <degrees> | <side> | box <x0 y0 z0 x1 y1 z1> | slot <slot>))`, selects faces, edges or vertices by what they are or where they lie, a ring being the band of faces between two loops, selected with their corners since the selection holds vertices.
 - `move <x y z>`, moves the selection.
 - `rotate (x | y | z | <ax ay az>) <degrees> [at <x y z>]`, turns the selection.
 - `scale (<factor> | <x y z>) [at <x y z>]`, scales the selection.
@@ -275,6 +275,7 @@ The operations and their lines are these.
 - `join <path>`, adds another model from its recipe's file.
 - `import <path>`, adds the meshes of a model file as faces.
 - `bevel <width> [<segments>]`, bevels the selected edges.
+- `slide <factor>`, slides the selected loop or chain of edges along the faces beside it.
 - `loopcut <fraction>`, cuts a ring of faces through the selected edge.
 - `subdivide [<cuts>]`, cuts each selected face into smaller ones.
 - `bridge`, joins two selected loops of edges by a band of faces.

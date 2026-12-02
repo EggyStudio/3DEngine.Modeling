@@ -94,22 +94,7 @@ public sealed partial class EditMesh
         foreach (var (a, b) in picked)
             if (!known.ContainsKey(a < b ? (a, b) : (b, a))) throw new ArgumentException($"No face runs from vertex {a} to vertex {b}, so they are no edge.", nameof(edges));
 
-        var ends = picked.SelectMany(edge => (int[])[edge.A, edge.B]).ToHashSet();
-        switch (mode)
-        {
-            case SelectionMode.Replace:
-                _selectedVertices.Clear();
-                _selectedFaces.Clear();
-                _selectedVertices.UnionWith(ends);
-                break;
-            case SelectionMode.Add:
-                _selectedVertices.UnionWith(ends);
-                break;
-            default:
-                _selectedVertices.ExceptWith(ends);
-                _selectedFaces.RemoveWhere(face => _faces[face].Corners.Any(ends.Contains));
-                break;
-        }
+        PickVertices(picked.SelectMany(edge => (int[])[edge.A, edge.B]).ToHashSet(), mode);
         Did($"select {Mode(mode)}edge {string.Join(' ', picked.Select(edge => $"{edge.A} {edge.B}"))}");
     }
 
@@ -180,6 +165,29 @@ public sealed partial class EditMesh
         var index = _slots.IndexOf(slot);
         PickFaces(Enumerable.Range(0, _faces.Count).Where(face => _faces[face].Slot == index).ToArray(), mode);
         Did($"select {Mode(mode)}slot {slot}");
+    }
+
+    /// <summary>
+    /// Selects vertices alone, adds them, or takes them away with every face that has a corner
+    /// among them, so a face is never selected without all its corners.
+    /// </summary>
+    private void PickVertices(HashSet<int> ends, SelectionMode mode)
+    {
+        switch (mode)
+        {
+            case SelectionMode.Replace:
+                _selectedVertices.Clear();
+                _selectedFaces.Clear();
+                _selectedVertices.UnionWith(ends);
+                break;
+            case SelectionMode.Add:
+                _selectedVertices.UnionWith(ends);
+                break;
+            default:
+                _selectedVertices.ExceptWith(ends);
+                _selectedFaces.RemoveWhere(face => _faces[face].Corners.Any(ends.Contains));
+                break;
+        }
     }
 
     /// <summary>

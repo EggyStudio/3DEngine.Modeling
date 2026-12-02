@@ -264,6 +264,7 @@ public sealed partial class EditMesh
                 case "join": mesh.Join(Word("a model's path")); break;
                 case "bevel": mesh.Bevel(Number(), _at < words.Length ? Count() : 1); break;
                 case "loopcut": mesh.LoopCut(Number()); break;
+                case "slide": mesh.Slide(Number()); break;
                 case "subdivide": mesh.Subdivide(_at < words.Length ? Count() : 1); break;
                 case "bridge": mesh.Bridge(); break;
                 case "fill": mesh.Fill(); break;
@@ -298,6 +299,7 @@ public sealed partial class EditMesh
                 case "all": mesh.SelectAll(); return;
                 case "none": mesh.SelectNone(); return;
                 case "invert": mesh.SelectInvert(); return;
+                case "linked": mesh.SelectLinked(); return;
             }
 
             var mode = SelectionMode.Replace;
@@ -321,6 +323,15 @@ public sealed partial class EditMesh
                     if (faces.Count == 0) throw new FormatException("select face takes a face's index or more.");
                     mesh.SelectFaces([.. faces], mode);
                     return;
+                case "loop":
+                    mesh.SelectLoop(Count(), Count(), mode);
+                    return;
+                case "ring":
+                    mesh.SelectRing(Count(), Count(), mode);
+                    return;
+                case "sharp":
+                    mesh.SelectSharp(Number(), mode);
+                    return;
                 case "box":
                     mesh.SelectInside(Vector(), Vector(), mode);
                     return;
@@ -333,7 +344,7 @@ public sealed partial class EditMesh
                     mesh.SelectFacing(new Vector3(axis == 0 ? sign : 0, axis == 1 ? sign : 0, axis == 2 ? sign : 0), mode);
                     return;
                 default:
-                    throw new FormatException($"select {what} is none of all, none, invert, face, box, slot or a way along an axis such as +y.");
+                    throw new FormatException($"select {what} is none of all, none, invert, linked, face, edge, loop, ring, sharp, box, slot or a way along an axis such as +y.");
             }
         }
 

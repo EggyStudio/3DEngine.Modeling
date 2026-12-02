@@ -115,7 +115,37 @@ pointer. One commit an engine, after item 3's first part.
     holds at 256 m, in one commit with the test running by name again. The pinned meshes of other
     tests are re-recorded in that commit, each shown in the Reply unchanged in its vertex set within
     1e-6 m, its area, its volume and its closedness, so the pins move by the cut alone. A change of
-    the module's design is not asked, so the step is this review's, not a choice above it.
+    the module's design is not asked, so the step is this review's, not a choice above it. Done at
+    b14015c on 2026-11-30, pushed at 18:44. The boolean cuts each face by the ear with the shortest
+    diagonal, the long wall test runs by name again at 60, 150, 200 and 256 m with every cut closed,
+    no pinned mesh moved, 192 tests and none skipped; halving long triangles and welding onto the
+    cutter's corner were tried and left out.
+
+8. **Loop, ring and sharp selection with the edge slide, item 3's next part.** Chosen on 2026-12-02
+    from the session's read of the tree against the README. Selection is faces, edges, facing,
+    inside and slot alone, so a bevel or an inset cannot be aimed at one loop; loop, ring, linked
+    and sharp selection and an edge slide, read against a bevel of one loop on a cylinder captured.
+    One commit.
+
+9. **UV unwrapping, item 3's part after 8.** Chosen on 2026-12-02 from the session's read of the
+    tree against the README. Only projections exist, so an organic or booleaned mesh stretches;
+    seams, an unwrap of the islands they cut and a packing, read against a checker capture and the
+    texel density's spread. One commit.
+
+10. **The glTF round trip, item 3's part after 9.** Chosen on 2026-12-02 from the session's read of
+    the tree against the README. Import gives placed triangles, so a mesh written and read loses its
+    quads and seams, and vertex colors and tangents are not written; the round trip keeps them, read
+    by export, import, face count and volume. One commit.
+
+11. **Primitives and recipes a building needs, item 3's part after 10.** Chosen on 2026-12-02 from
+    the session's read of the tree against the README. Room, ramp, stairs and arch are the whole
+    set; sphere, torus, capsule, roof, column and railing, read against a captured street of houses
+    built from recipes alone. One commit.
+
+12. **Scale, item 3's last part.** Chosen on 2026-12-02 from the session's read of the tree against
+    the README. The ear cut is cubic in a face's corners and the boolean is a tree per triangle,
+    both unmeasured past a few hundred; timings at a thousand, five thousand and twenty thousand,
+    and the mend where one is worse than the count times its log. One commit.
 
 ## Verdicts
 
@@ -704,3 +734,22 @@ once the cut is shorter), and halving any triangle with a side over 16 m or 32 m
 13 to 22 cuts of 25 open. The test runs by name again, now at 60, 150, 200 and 256 m and after
 each cut. No pinned mesh moved: the suite passes, 192 with none skipped, with no test edited
 but this one, so no vertex set, area, volume or closedness differs from what it was.
+
+Item 8, loop, ring, linked and sharp selection and the edge slide, in one commit. Loop, ring and
+sharp take the vertices they reach, since the selection holds vertices and an edge is selected where
+both its ends are, so `select edge` selects through the same path and a loop is its vertices and
+the edges between them. A loop walks straight through a vertex of four edges, follows a border where
+two border edges meet, and goes on round the rim of a face of more than four corners where three
+meet, so the top rim of a cylinder is one loop of 12 vertices; at any other vertex it
+ends. A ring selects faces and not edges, the band of four-cornered faces a loop cut would split,
+because the edges a ring crosses cannot be picked without the edges joining them, which are the
+band's own sides; this is the reading to rule on if a ring of edges was meant. Linked adds the faces
+reached through shared vertices, and sharp picks the edges of two faces whose normals lean past an
+angle from 0 up to under 180, measured as the bevel modifier measures it. Slide moves each vertex of
+a selected loop or chain a fraction of the way along the edge leaving it across the face to its
+left, the chain read from its lower-numbered end, negative to the right, refusing a selection of
+none, branching edges, or a vertex with no four-cornered face to its left. On a cylinder of 12 sides
+and 1 by 2 m, the loop of the top rim beveled by 0.15 in two segments leaves 50 faces, closed, holding
+5.96 of the 6 cubic meters, and a ring cut at 1 m slid by 0.5 lies at 1.5 m with the volume still 6.
+The commands are `select (loop | ring | sharp | linked)` and `slide`, the README's counts 58 and 47,
+the suite 213 with none skipped and the strict build clean, the capture in `.github/assets/readings`.

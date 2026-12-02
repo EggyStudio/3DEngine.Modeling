@@ -6,10 +6,21 @@ under `.github/assets/readings` as WebP files named by their day, each on the da
 the notes written beside them as Markdown files named the same way. A line under Done names the item
 of .github/REVIEW.md or .github/REVIEW-ARCHIVE.md and the commit that closed it.
 
+## 2026-12-02
+
+![](.github/assets/readings/2026-12-02-item-8-loop.webp)
+Five panels of a cylinder of 1 by 2 m with 12 sides: the cylinder, its top rim selected as one loop
+of 12 vertices by select loop 12 13, the bevel of 0.15 m in two segments of that loop alone leaving
+50 faces closed and holding 5.96 of its 6 cubic meters, then the cylinder cut round its middle with
+that ring of 12 vertices at 1 m selected as one loop, and the same ring after slide 0.5 at 1.5 m, 26
+faces closed holding the 6 cubic meters still.
+
 ## 2026-11-30
 
 Commits that day
 
+- `b14015c` A boolean cuts each face into triangles by the ear with the shortest diagonal, which
+  keeps a long wall with many windows closed at every length, and the long wall test runs again.
 - `51fcbc5` The Materials submodule moves to its newest commit, which changes documents alone, and
   the glTF reader and the texture sets are recorded as already standing on its import and encoder.
 
