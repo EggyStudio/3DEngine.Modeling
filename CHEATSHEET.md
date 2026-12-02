@@ -112,6 +112,12 @@ void SelectEdges(ReadOnlySpan<(int A, int B)> edges, SelectionMode mode = Select
 void SelectFacing(Vector3 direction, SelectionMode mode = SelectionMode.Replace);  // Selects the faces that face nearest one way along an axis, such as up
 void SelectInside(Vector3 corner, Vector3 opposite, SelectionMode mode = SelectionMode.Replace);  // Selects the vertices inside a box, the faces all of whose corners are inside it, and the edges between
 void SelectSlot(string slot, SelectionMode mode = SelectionMode.Replace);  // Selects the faces in a material slot, a name no slot has selecting none
+void Sphere(float radius, int rings, int sides, Vector3 at = default, bool centered = false);  // Adds a sphere standing on Y, a ring of sides at each of its rings and a point at each pole, its faces smoothed into one another
+void Torus(float radius, float tube, int sides, int tubeSides, Vector3 at = default, bool centered = false);  // Adds a torus lying flat about Y, a ring of a tube's circle turned once round, its faces smoothed into one another
+void Capsule(float radius, float height, int sides, int rings, Vector3 at = default, bool centered = false);  // Adds a capsule standing on Y, a cylinder's round side with a half sphere on each end, its faces smoothed into one another
+void Column(float radius, float height, int sides, Vector3 at = default, bool centered = false);  // Adds a column standing on Y, a round shaft between a wider foot and a wider head, each a twentieth of its height, flat at both ends
+void Roof(float width, float depth, float rise, float overhang, Vector3 at = default, bool centered = false);  // Adds a gable roof, two slopes meeting at a ridge along Z over a closed triangle at each end, hanging over a building's walls by an overhang on every side
+void Railing(float length, float height, int posts, float thickness, Vector3 at = default, bool centered = false);  // Adds a railing along X, square posts holding a rail of the same section along their tops, all one solid
 MaterialDescription LookAt(int slot);                    // What a slot is drawn with, by its index in Slots, as the Materials module describes a surface, its color in linear light and its pictures by the roles they hold
 MaterialDescription LookOf(string slot);                 // What a slot is drawn with, by its name, as LookAt holds it
 SlotGiven GivenAt(int slot);                             // The fields a recipe gave a slot, by its index in Slots, none where it is the prototype material of its name

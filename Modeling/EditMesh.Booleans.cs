@@ -19,7 +19,7 @@ public sealed partial class EditMesh
     /// </summary>
     public const float OpeningMargin = 0.01f;
 
-    private static readonly HashSet<string> Solids = new(StringComparer.Ordinal) { "box", "cylinder", "cone", "wedge", "stairs", "arch", "room", "ramp" };
+    private static readonly HashSet<string> Solids = new(StringComparer.Ordinal) { "box", "cylinder", "cone", "wedge", "stairs", "arch", "room", "ramp", "sphere", "torus", "capsule", "column", "roof", "railing" };
 
     /// <summary>
     /// How near a point is to a plane to lie in it, for the booleans, and ten times it how near two

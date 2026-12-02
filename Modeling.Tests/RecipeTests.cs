@@ -208,6 +208,12 @@ public sealed class RecipeTests : IDisposable
     [InlineData("shade flat")]
     [InlineData("wedge 1 2 3 center")]
     [InlineData("arch 2 0.5 1 8 at 0 0 4")]
+    [InlineData("sphere 1 6 8 at 0 1 0 center")]
+    [InlineData("torus 1 0.25 12 6")]
+    [InlineData("capsule 0.5 2 8 3 center")]
+    [InlineData("column 0.3 3 8")]
+    [InlineData("roof 4 5 1.5 0.3 at 0 3 0")]
+    [InlineData("railing 3 1 4 0.1 center")]
     public void A_Line_Run_Is_Written_Back_As_It_Was_Typed(string line)
     {
         var mesh = new EditMesh();

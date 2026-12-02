@@ -106,6 +106,12 @@ public sealed class ModelCommands
         yield return Operation("arch", "Adds an arch.", $"<radius> <thickness> <depth> <sides> {Placed}", makes: true);
         yield return Operation("room", "Adds a hollow room.", $"{Point} <thickness> {Placed}", makes: true);
         yield return Operation("ramp", "Adds a ramp rising along Z.", $"<rise> <run> <width> {Placed}", makes: true);
+        yield return Operation("sphere", "Adds a sphere.", $"<radius> <rings> <sides> {Placed}", makes: true);
+        yield return Operation("torus", "Adds a torus lying flat.", $"<radius> <tube> <sides> <tubeSides> {Placed}", makes: true);
+        yield return Operation("capsule", "Adds a capsule standing on Y.", $"<radius> <height> <sides> <rings> {Placed}", makes: true);
+        yield return Operation("column", "Adds a column with a foot and a head.", $"<radius> <height> <sides> {Placed}", makes: true);
+        yield return Operation("roof", "Adds a gable roof, its ridge along Z.", $"<width> <depth> <rise> <overhang> {Placed}", makes: true);
+        yield return Operation("railing", "Adds a railing of posts and a rail along X.", $"<length> <height> <posts> <thickness> {Placed}", makes: true);
         yield return Operation("tube", "Adds a tube along a chain of points, round about each by its radius.", "<sides> [wrap <around> <along> [radius]] (<x y z radius>)...", makes: true);
         yield return Operation("select", "Selects faces, edges or vertices by what they are or where they lie.",
             "(all | none | invert | linked | [(add | remove)] (face (<face>)... | edge (<a b>)... | loop <a b> | ring <a b> | sharp <degrees> | <side> | box <x0 y0 z0 x1 y1 z1> | slot <slot>))");

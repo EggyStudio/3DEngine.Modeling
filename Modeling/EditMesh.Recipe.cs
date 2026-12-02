@@ -244,6 +244,12 @@ public sealed partial class EditMesh
                 case "tube": Tube(mesh); break;
                 case "stairs": mesh.Stairs(Count(), Number(), Number(), Number(), Where(out centered), centered); break;
                 case "arch": mesh.Arch(Number(), Number(), Number(), Count(), Where(out centered), centered); break;
+                case "sphere": mesh.Sphere(Number(), Count(), Count(), Where(out centered), centered); break;
+                case "torus": mesh.Torus(Number(), Number(), Count(), Count(), Where(out centered), centered); break;
+                case "capsule": mesh.Capsule(Number(), Number(), Count(), Count(), Where(out centered), centered); break;
+                case "column": mesh.Column(Number(), Number(), Count(), Where(out centered), centered); break;
+                case "roof": mesh.Roof(Number(), Number(), Number(), Number(), Where(out centered), centered); break;
+                case "railing": mesh.Railing(Number(), Number(), Count(), Number(), Where(out centered), centered); break;
                 case "select": Select(mesh); break;
                 case "move": mesh.Move(Vector()); break;
                 case "rotate": mesh.Rotate(Axis(), Number(), Pivot()); break;

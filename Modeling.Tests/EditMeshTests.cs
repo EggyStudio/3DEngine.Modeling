@@ -36,7 +36,42 @@ public sealed class EditMeshTests
         { "wedge", 6, 9, 5, 12f },
         { "stairs", 20, 30, 12, 2f * 0.25f * 0.5f * (1 + 2 + 3 + 4) },
         { "arch", 36, 54, 20, 8f / 2f * MathF.Sin(MathF.PI / 8f) * (4f - 2.25f) * 1f },
+        { "column", 48, 88, 42, 8f / 2f * MathF.Sin(MathF.Tau / 8f) * (2 * 1.4f * 1.4f * 0.2f + 3.6f) },
+        { "roof", 6, 9, 5, 5f * 1.5f / 2f * 7f },
+        { "railing", 24, 36, 14, (4f * 0.2f + 3 * 0.2f * 0.8f) * 0.2f },
+        { "sphere", 42, 88, 48, SphereVolume(2f, 6, 8) },
+        { "torus", 96, 192, 96, Bands(Enumerable.Range(0, 8).Select(i => ((float)(2 + 0.5 * Math.Cos(Math.Tau * i / 8)), (float)(0.5 * Math.Sin(Math.Tau * i / 8)))).ToArray(), 12, loop: true) },
+        { "capsule", 50, 104, 56, CapsuleVolume(0.5f, 2f, 8, 3) },
     };
+
+    // The volume of the solid a profile makes turned once about Y in a number of sides, which is a
+    // sum of frustums of a regular polygon, each a third of its height times the areas at its ends
+    // and the mean of them, so a turned primitive is held to its exact volume and not a near one.
+    private static float Bands((float Radius, float Height)[] profile, int sides, bool loop = false)
+    {
+        var corner = sides / 2.0 * Math.Sin(Math.Tau / sides);
+        var sum = 0.0;
+        for (int k = 0; k < (loop ? profile.Length : profile.Length - 1); k++)
+        {
+            var (a, b) = (profile[k], profile[(k + 1) % profile.Length]);
+            sum += corner * (b.Height - a.Height) / 3 * (a.Radius * a.Radius + a.Radius * b.Radius + b.Radius * b.Radius);
+        }
+        return (float)sum;
+    }
+
+    private static float SphereVolume(float radius, int rings, int sides) =>
+        Bands(Enumerable.Range(0, rings + 1).Select(i => ((float)(i == 0 || i == rings ? 0 : radius * Math.Sin(Math.PI * i / rings)), (float)(-radius * Math.Cos(Math.PI * i / rings)))).ToArray(), sides);
+
+    private static float CapsuleVolume(float radius, float height, int sides, int rings)
+    {
+        var profile = new List<(float, float)> { (0, 0) };
+        for (int i = 1; i <= rings; i++)
+            profile.Add(((float)(radius * Math.Sin(Math.PI / 2 * i / rings)), (float)(radius - radius * Math.Cos(Math.PI / 2 * i / rings))));
+        for (int i = 0; i < rings; i++)
+            profile.Add(((float)(radius * Math.Cos(Math.PI / 2 * i / rings)), (float)(height - radius + radius * Math.Sin(Math.PI / 2 * i / rings))));
+        profile.Add((0, height));
+        return Bands([.. profile], sides);
+    }
 
     private EditMesh Make(string name)
     {
@@ -50,6 +85,12 @@ public sealed class EditMeshTests
             case "wedge": mesh.Wedge(new Vector3(2, 3, 4)); break;
             case "stairs": mesh.Stairs(4, 0.25f, 0.5f, 2); break;
             case "arch": mesh.Arch(2, 0.5f, 1, 8); break;
+            case "column": mesh.Column(1, 4, 8); break;
+            case "roof": mesh.Roof(4, 6, 1.5f, 0.5f); break;
+            case "railing": mesh.Railing(4, 1, 3, 0.2f); break;
+            case "sphere": mesh.Sphere(2, 6, 8); break;
+            case "torus": mesh.Torus(2, 0.5f, 12, 8); break;
+            case "capsule": mesh.Capsule(0.5f, 2, 8, 3); break;
             default: throw new ArgumentOutOfRangeException(nameof(name));
         }
         return mesh;
@@ -74,6 +115,57 @@ public sealed class EditMeshTests
         // the origin where nothing says otherwise.
         Assert.Equal((vertices, edges, faces), (info.SelectedVertexCount, info.SelectedEdgeCount, info.SelectedFaceCount));
         Assert.Equal(Vector3.Zero, info.Bounds.Min);
+    }
+
+    [Fact]
+    public void A_Turned_Primitive_Stands_Its_Faces_Out_From_Its_Middle_And_Keeps_Its_Poles_To_One_Vertex()
+    {
+        var sphere = New();
+        sphere.Sphere(2, 12, 16, new Vector3(1, 2, 3), centered: true);
+
+        // Every face faces away from the middle, and the two poles are one vertex each, on the
+        // axis.
+        for (int face = 0; face < sphere.FaceCount; face++)
+        {
+            var corners = sphere.Corners(face).ToArray();
+            var middle = corners.Aggregate(Vector3.Zero, (sum, corner) => sum + sphere.Position(corner)) / corners.Length;
+            Assert.True(Vector3.Dot(sphere.Normal(face), middle - new Vector3(1, 2, 3)) > 0, $"face {face} faces in");
+        }
+        var info = MeshInfo.Of(sphere);
+        Assert.True(Vector3.Distance(new Vector3(-1, 0, 1), info.Bounds.Min) < Close);
+        Assert.True(Vector3.Distance(new Vector3(3, 4, 5), info.Bounds.Max) < Close);
+        Assert.Equal(4f / 3f * MathF.PI * 8f, info.Volume, 4f / 3f * MathF.PI * 8f * 0.05f);
+    }
+
+    [Fact]
+    public void A_Torus_And_A_Capsule_Hold_Near_Their_Round_Volumes()
+    {
+        var torus = New();
+        torus.Torus(2, 0.5f, 48, 24);
+        Assert.Equal(2f * MathF.PI * MathF.PI * 2f * 0.25f, MeshInfo.Of(torus).Volume, 0.3f);
+
+        var capsule = New();
+        capsule.Capsule(0.5f, 3, 32, 8);
+        Assert.Equal(MathF.PI * 0.25f * 2f + 4f / 3f * MathF.PI * 0.125f, MeshInfo.Of(capsule).Volume, 0.03f);
+        Assert.Equal(3f, MeshInfo.Of(capsule).Bounds.Max.Y, Close);
+    }
+
+    [Fact]
+    public void A_Primitive_Of_Measures_That_Close_On_Themselves_Is_Refused()
+    {
+        var mesh = New();
+
+        Assert.Throws<ArgumentOutOfRangeException>(() => mesh.Sphere(1, 1, 8));
+        Assert.Throws<ArgumentOutOfRangeException>(() => mesh.Sphere(1, 4, 2));
+        Assert.Throws<ArgumentOutOfRangeException>(() => mesh.Torus(1, 1, 8, 8));
+        Assert.Throws<ArgumentOutOfRangeException>(() => mesh.Torus(1, 0.5f, 8, 2));
+        Assert.Throws<ArgumentOutOfRangeException>(() => mesh.Capsule(1, 2, 8, 3));
+        Assert.Throws<ArgumentOutOfRangeException>(() => mesh.Capsule(1, 3, 8, 0));
+        Assert.Throws<ArgumentOutOfRangeException>(() => mesh.Railing(1, 3, 4, 0.5f));
+        Assert.Throws<ArgumentOutOfRangeException>(() => mesh.Railing(4, 1, 1, 0.2f));
+        Assert.Throws<ArgumentOutOfRangeException>(() => mesh.Roof(1, 1, 1, -1));
+        Assert.Throws<ArgumentOutOfRangeException>(() => mesh.Column(0, 1, 8));
+        Assert.Equal(0, mesh.FaceCount);
     }
 
     [Fact]

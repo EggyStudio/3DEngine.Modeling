@@ -42,6 +42,12 @@ public sealed class CommandUsageTests : IDisposable
         ["model.arch"] = ["model.arch gate 1 0.25 0.5 8", "model.arch gate 1 0.25 0.5 8 at 0 0 4 center"],
         ["model.room"] = ["model.room hall 6 3 5 0.2", "model.room hall 6 3 5 0.2 at 0 0 0 center"],
         ["model.ramp"] = ["model.ramp slope 1 3 2", "model.ramp slope 1 3 2 at 2 0 0 center"],
+        ["model.sphere"] = ["model.sphere ball 1 6 8", "model.sphere ball 1 6 8 at 0 1 0 center"],
+        ["model.torus"] = ["model.torus ring 1 0.25 12 6", "model.torus ring 1 0.25 12 6 at 0 1 0 center"],
+        ["model.capsule"] = ["model.capsule pill 0.5 2 8 3", "model.capsule pill 0.5 2 8 3 at 0 1 0 center"],
+        ["model.column"] = ["model.column pillar 0.3 3 8", "model.column pillar 0.3 3 8 at 1 0 1 center"],
+        ["model.roof"] = ["model.roof cap 4 5 1.5 0.3", "model.roof cap 4 5 1.5 0.3 at 0 3 0 center"],
+        ["model.railing"] = ["model.railing rail 3 1 4 0.1", "model.railing rail 3 1 4 0.1 at 0 1 0 center"],
         ["model.tube"] = ["model.tube pipe 6 0 0 0 0.2 0 2 0 0.2", "model.tube pipe 6 wrap 2 0.5 0 0 0 0.2 0 2 0 0.2", "model.tube pipe 6 wrap 2 0.5 radius 0 0 0 0.2 0 2 0 0.1"],
         ["model.select"] =
         [

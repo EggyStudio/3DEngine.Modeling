@@ -788,3 +788,20 @@ reads back as its own faces, so a box mirrored is the ten faces it was written a
 joined across the plane, and the modifier's copy of the faces does not mark its seams, as before.
 The README's counts stay 59 and 48, the suite is 236 with none skipped and the strict build clean,
 the capture in `.github/assets/readings`.
+
+Item 11, the primitives a building needs, in one commit. Room, ramp, stairs and arch were already
+there, so the six that were missing are added: sphere, torus, capsule, column, roof and railing,
+each a recipe word, a `model.*` command and a solid the boolean takes as an operand. The three
+round ones and the column are turned by one private helper from a profile, with the poles as single
+vertices and the bands beside them as triangles, so a sphere of 8 rings and 12 sides is 86
+vertices and 96 faces and the counts of each are held to their formulas in the tests. The roof is a
+gable with its ridge along Z and an overhang, and the railing is one comb outline of posts hung
+from a top rail, pushed along Z, so neither needs a new operation. Volumes are exact where the
+shape allows it, a column, roof and railing to the cubic meter by their parts, and for the three
+turned ones against the sum of frustums the polygon makes, which is smaller than the round solid by
+a margin the tests state and do not hide. A sphere, torus or capsule whose measures close on
+themselves, a tube as wide as its ring or a capsule no taller than its two caps, is refused with
+the reason. The capture is a street of three houses, a cottage, a townhouse and a tower, built from
+38 recipe lines and nothing else, 647 faces, with windows and doors cut through walls, roofs set on
+top and railings on the balconies. It is in `.github/assets/readings`. The commands are 65 and 54
+in the README, the suite is 251 with none skipped and the strict build clean.

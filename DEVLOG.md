@@ -27,8 +27,17 @@ wall's outline marked as seams, drawn red, then the same room exported and read 
 faces are not named, 35 faces and no seams, and read from the file the module writes, 22 faces and 4
 seams, all three holding 22.45 cubic meters.
 
+![](.github/assets/readings/2026-12-02-item-11-street.webp)
+A street of three houses built from 38 recipe lines and nothing else, 647 faces: a cottage of a
+room, a gable roof, two columns under a porch roof and a capsule bollard, a townhouse on three steps
+with four windows, a railing on a balcony slab, a gable roof and a torus wreath turned upright on
+its door, and a tower of a 12-sided cylinder under a cone, a sphere finial, a ramp and two columns
+each topped with a sphere.
+
 Commits that day
 
+- `6d63aff` A mesh written as glTF reads back with its faces, seams and tangents kept, joined by
+  plane only where a file names none.
 - `c209185` Seams cut a selection into islands that an unwrap flattens and a pack lays out in the
   unit square, with the spread of texel density to read the result by.
 - `a7d7239` Selection takes loops, rings, linked pieces and sharp edges, and a selected loop or

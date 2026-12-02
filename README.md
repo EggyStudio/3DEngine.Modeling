@@ -88,8 +88,8 @@ file starts with `model 1` and ends in `.model`.
 An engine's console takes the model commands from `ModelCommands`, made over a `ModelStore` of
 the engine's files and the engine's `IModelScene`, by registering every `ModelCommand` of
 `ModelCommands.All` under its name, its summary and its usage, and running a line with
-`ModelCommand.Run` or `ModelCommands.Run`. `ModelCommands.All` holds 59 commands, 11 that make,
-name, read, write, show and forget a model and one for each of the recipe's 48 operations, each
+`ModelCommand.Run` or `ModelCommands.Run`. `ModelCommands.All` holds 65 commands, 11 that make,
+name, read, write, show and forget a model and one for each of the recipe's 54 operations, each
 answering a `CommandAnswer` whose `Code` a console that names its failures takes as it is. A
 program names its own meshes in the store with `ModelStore.Name`, so they answer to the commands.
 
@@ -255,6 +255,12 @@ The operations and their lines are these.
 - `arch <radius> <thickness> <depth> <sides> [at <x y z>] [center]`, adds an arch.
 - `room <x y z> <thickness> [at <x y z>] [center]`, adds a hollow room.
 - `ramp <rise> <run> <width> [at <x y z>] [center]`, adds a ramp rising along Z.
+- `sphere <radius> <rings> <sides> [at <x y z>] [center]`, adds a sphere.
+- `torus <radius> <tube> <sides> <tubeSides> [at <x y z>] [center]`, adds a torus lying flat.
+- `capsule <radius> <height> <sides> <rings> [at <x y z>] [center]`, adds a capsule standing on Y.
+- `column <radius> <height> <sides> [at <x y z>] [center]`, adds a column with a foot and a head.
+- `roof <width> <depth> <rise> <overhang> [at <x y z>] [center]`, adds a gable roof, its ridge along Z.
+- `railing <length> <height> <posts> <thickness> [at <x y z>] [center]`, adds a railing of posts and a rail along X.
 - `tube <sides> [wrap <around> <along> [radius]] (<x y z radius>)...`, adds a tube along a chain of points, round about each by its radius.
 - `select (all | none | invert | linked | [(add | remove)] (face (<face>)... | edge (<a b>)... | loop <a b> | ring <a b> | sharp <degrees> | <side> | box <x0 y0 z0 x1 y1 z1> | slot <slot>))`, selects faces, edges or vertices by what they are or where they lie, a ring being the band of faces between two loops, selected with their corners since the selection holds vertices.
 - `seam [remove | clear]`, marks the selected edges as seams, which an unwrap cuts along, takes the mark off them or takes every seam off.
