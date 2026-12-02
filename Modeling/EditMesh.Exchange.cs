@@ -35,15 +35,21 @@ public sealed partial class EditMesh
         var first = _faces.Count;
         // A vertex for each place, within a hundredth of a millimeter.
         var welded = new Dictionary<(long, long, long), int>();
+        static (long, long, long) Key(Vector3 point) =>
+            ((long)MathF.Round(point.X * 1e5f), (long)MathF.Round(point.Y * 1e5f), (long)MathF.Round(point.Z * 1e5f));
         int Weld(Vector3 point)
         {
-            var key = ((long)MathF.Round(point.X * 1e5f), (long)MathF.Round(point.Y * 1e5f), (long)MathF.Round(point.Z * 1e5f));
+            var key = Key(point);
             if (!welded.TryGetValue(key, out var vertex)) welded[key] = vertex = AddVertex(point);
             return vertex;
         }
 
+        // The faces a file's own writer kept, each the triangles it was cut into, and the seams.
+        var kept = new List<List<int>>();
+        var seamed = new List<(Vector3 From, Vector3 To)>();
         foreach (var part in parts)
         {
+            var byOwner = new Dictionary<int, List<int>>();
             var slot = part.Material is { } named ? SlotIndex(SlotName(named)) : 0;
             // A slot that gives nothing takes the material's look, so a model imported into a new
             // mesh keeps the look its file gave, and a slot given a look of its own keeps it.
@@ -55,40 +61,56 @@ public sealed partial class EditMesh
                 var (a, b, c) = (vertices[at[0]], vertices[at[1]], vertices[at[2]]);
                 if (a == b || b == c || a == c) continue;
                 var face = AddFace([a, b, c], slot, 0f, part.Uvs is { } uvs ? [uvs[at[0]], uvs[at[1]], uvs[at[2]]] : null);
+                if (part.FaceOf is { } owners && i / 3 < owners.Count && owners[i / 3] >= 0)
+                {
+                    if (!byOwner.TryGetValue(owners[i / 3], out var group)) kept.Add(byOwner[owners[i / 3]] = group = []);
+                    group.Add(face);
+                }
+
                 // Smoothed where a corner's normal leans from the face's by more than a degree.
                 var normal = Normal(face);
                 if (part.Normals is { } normals && at.Any(corner => Vector3.Dot(normals[corner], normal) < 0.99985f)) _faces[face].Smooth = DefaultSmoothAngle;
             }
+
+            if (part.Seams is { } seams) seamed.AddRange(seams);
         }
 
-        // Triangles in one plane and one slot sharing an edge, each group one face round it where
-        // one loop goes round it.
+        // A file the module wrote names its faces, which are joined as they were cut, a quad or a
+        // face of any shape, where one loop goes round the triangles of it. The rest are triangles
+        // in one plane and one slot sharing an edge, each group one face round it where one loop
+        // goes round it.
         var imported = Enumerable.Range(first, _faces.Count - first).ToHashSet();
+        var going = new HashSet<int>();
+        var joined = new List<Face>();
+        foreach (var group in kept)
+        {
+            imported.ExceptWith(group);
+            if (group.Count < 2 || Loops([.. group]) is not [var loop]) continue;
+            going.UnionWith(group);
+            joined.Add(JoinedFace(group, loop));
+        }
+
         var planes = imported.ToDictionary(face => face, face => (Normal: Normal(face), Offset: Vector3.Dot(Normal(face), _positions[_faces[face].Corners[0]])));
         bool InOnePlane(int a, int b) => _faces[a].Slot == _faces[b].Slot && _faces[a].Smooth == _faces[b].Smooth
             && Vector3.Dot(planes[a].Normal, planes[b].Normal) > 1 - 1e-5f && MathF.Abs(planes[a].Offset - planes[b].Offset) < 1e-4f
             && SameCoordinates(_faces[a], _faces[b]);
 
-        var going = new HashSet<int>();
-        var joined = new List<Face>();
         foreach (var group in Groups(imported, InOnePlane))
         {
             if (group.Length < 2 || Loops(group) is not [var loop]) continue;
             going.UnionWith(group);
-            // A corner's coordinates are the same in every triangle of the group, as the join asked
-            // of them.
-            Vector2[]? uvs = null;
-            if (_faces[group[0]].Uvs is not null)
-            {
-                var at = new Dictionary<int, Vector2>();
-                foreach (var face in group)
-                    for (int k = 0; k < 3; k++) at.TryAdd(_faces[face].Corners[k], _faces[face].Uvs![k]);
-                uvs = [.. loop.Select(corner => at[corner])];
-            }
-            joined.Add(new Face([.. loop], _faces[group[0]].Slot, _faces[group[0]].Smooth, uvs));
+            joined.Add(JoinedFace([.. group], loop));
         }
+
         RemoveFaces(going);
         _faces.AddRange(joined);
+
+        // A seam the file kept is one where both its ends are places of the faces.
+        foreach (var (from, to) in seamed)
+        {
+            if (welded.TryGetValue(Key(from), out var low) && welded.TryGetValue(Key(to), out var high) && low != high)
+                _seams.Add(low < high ? (low, high) : (high, low));
+        }
 
         _selectedFaces.Clear();
         _selectedFaces.UnionWith(Enumerable.Range(first, _faces.Count - first));
@@ -96,6 +118,26 @@ public sealed partial class EditMesh
         foreach (var face in _selectedFaces) _selectedVertices.UnionWith(_faces[face].Corners);
         Compact([]);
         Did($"import {path}");
+    }
+
+    /// <summary>
+    /// The face round a loop that the triangles of a group were cut from, in their slot and
+    /// smoothing, with the coordinates its corners have in every triangle of the group.
+    /// </summary>
+    private Face JoinedFace(IReadOnlyList<int> group, IReadOnlyList<int> loop)
+    {
+        // A corner's coordinates are the same in every triangle of the group, as the join asked of
+        // them.
+        Vector2[]? uvs = null;
+        if (_faces[group[0]].Uvs is not null)
+        {
+            var at = new Dictionary<int, Vector2>();
+            foreach (var face in group)
+                for (int k = 0; k < 3; k++) at.TryAdd(_faces[face].Corners[k], _faces[face].Uvs![k]);
+            uvs = [.. loop.Select(corner => at[corner])];
+        }
+
+        return new Face([.. loop], _faces[group[0]].Slot, _faces[group[0]].Smooth, uvs);
     }
 
     /// <summary>
@@ -150,14 +192,30 @@ public sealed partial class EditMesh
         ArgumentException.ThrowIfNullOrEmpty(path);
         var modified = Modified();
         var used = Enumerable.Range(0, modified.FaceCount).Select(modified.SlotIndexOf).ToHashSet();
-        var built = EditMeshBuild.Slots(this);
+        var built = EditMeshBuild.Faced(this);
+
+        // The seams along the edges of each slot's faces, as the places of their ends.
+        var seams = new HashSet<(Vector3, Vector3)>[built.Length];
+        for (int face = 0; face < modified.FaceCount; face++)
+        {
+            var corners = modified.Corners(face);
+            for (int i = 0; i < corners.Length; i++)
+            {
+                var (a, b) = (corners[i], corners[(i + 1) % corners.Length]);
+                if (a > b) (a, b) = (b, a);
+                if (modified.IsSeam(a, b)) (seams[modified.SlotIndexOf(face)] ??= []).Add((modified.Position(a), modified.Position(b)));
+            }
+        }
+
         var primitives = Enumerable.Range(0, built.Length).Where(used.Contains)
-            .Select(slot => Primitive(slot, built[slot].Vertices, built[slot].Indices, prototypeColor)).ToArray();
+            .Select(slot => Primitive(slot, built[slot], seams[slot], prototypeColor)).ToArray();
         return GltfWriter.Write(Files, path, Path.GetFileNameWithoutExtension(path), primitives, embedBuffer);
     }
 
-    private GltfWriter.Primitive Primitive(int slot, MeshVertex[] vertices, uint[] indices, Func<string, Vector4>? prototypeColor)
+    private GltfWriter.Primitive Primitive(int slot, (MeshVertex[] Vertices, uint[] Indices, int[] Triangles) built,
+        HashSet<(Vector3, Vector3)>? seams, Func<string, Vector4>? prototypeColor)
     {
+        var (vertices, indices) = (built.Vertices, built.Indices);
         var (name, look) = (_slots[slot], _looks[slot]);
         var (description, given) = (look.Description, look.Given);
         var color = given.HasFlag(SlotGiven.Color) ? description.BaseColor
@@ -172,6 +230,9 @@ public sealed partial class EditMesh
             OcclusionMap = look.OcclusionMap,
             MetallicRoughnessMap = look.MetallicRoughnessMap,
             EmissiveMap = look.EmissiveMap,
+            Tangents = EditMeshBuild.Tangents(vertices, indices),
+            FaceTriangles = built.Triangles,
+            Seams = seams?.ToArray(),
         };
     }
 

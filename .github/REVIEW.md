@@ -770,3 +770,21 @@ unwrapped against 17.71 for one projection from the front; the box projection of
 reads 1.24, lower because its faces are cut apart and the spread does not see the cuts, which the
 checker does. The capture is in `.github/assets/readings`. The commands are 59 and 48 in the
 README, the suite 228 with none skipped and the strict build clean.
+
+Item 10, the glTF round trip, in one commit, with one part disputed. A primitive written carries in
+its `extras` the count of triangles of each face in index order and the seams as the places of their
+ends, and a `TANGENT` accessor, which the build already gave, so that a file read by another reader
+loses nothing it understood. Import joins the triangles a file names back into the face they were
+cut from, a quad or any shape, where one loop goes round them, and welds the seams back by place;
+a file without the names, or whose counts do not add to its triangles, is joined by plane as
+before. Tangents follow from the texture coordinates that are read, so they need no reading. A room
+of 6 by 3 by 5 m with two windows and four seams exports and imports as 22 faces, 4 seams and the
+same 22.45 cubic meters, where the plane join gave 35 faces and no seams, and a quad with one
+corner moved off its plane stays one face. Vertex colors are the disputed part: the mesh holds
+none, a slot's color and look already come back through the material, and a color at each corner
+would be a new field of a face that every operation carries, as the coordinates are, so I have left
+it for a ruling and not added it. Two things change that you may meet: a mirror modifier's copy
+reads back as its own faces, so a box mirrored is the ten faces it was written as and no longer six
+joined across the plane, and the modifier's copy of the faces does not mark its seams, as before.
+The README's counts stay 59 and 48, the suite is 236 with none skipped and the strict build clean,
+the capture in `.github/assets/readings`.

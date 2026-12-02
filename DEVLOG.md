@@ -21,8 +21,16 @@ projection from the front under a checker, whose texel density spread is 17.71, 
 uv unwrap 0.02 with its checker following the surface at a spread of 1.80, and the unwrapped
 island's faces in the unit square as a fan, one island of 154 faces with 11 seams marked.
 
+![](.github/assets/readings/2026-12-02-item-10-kept.webp)
+A room of 6 by 3 by 5 m with two windows cut through its front wall and the four edges round that
+wall's outline marked as seams, drawn red, then the same room exported and read from a file whose
+faces are not named, 35 faces and no seams, and read from the file the module writes, 22 faces and 4
+seams, all three holding 22.45 cubic meters.
+
 Commits that day
 
+- `c209185` Seams cut a selection into islands that an unwrap flattens and a pack lays out in the
+  unit square, with the spread of texel density to read the result by.
 - `a7d7239` Selection takes loops, rings, linked pieces and sharp edges, and a selected loop or
   chain slides along the faces beside it.
 

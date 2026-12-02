@@ -212,6 +212,8 @@ string? Material { get; init; }                          // The name of the mesh
 IReadOnlyList<Vector3>? Normals { get; init; }           // Each vertex's normal in the file's space, a length of one, one for each place, or null
 IReadOnlyList<Vector2>? Uvs { get; init; }               // Each vertex's texture coordinates, the second running down the picture, one for each place, or null
 MaterialDescription? Look { get; init; }                 // The material's look, its color linear and its pictures' paths as the files find them, or null
+IReadOnlyList<int>? FaceOf { get; init; }                // The face each triangle was cut from, one number for each triangle, the triangles of a face sharing one and a negative number naming none, or null where the file names no faces
+IReadOnlyList<(Vector3 From, Vector3 To)>? Seams { get; init; }  // The edges the file marks as seams, each as the places of its two ends in the file's space as the nodes place them, or null
 
 class ModelFolder                                        // The files of a folder, a relative path read below it and a rooted one as it is, for the tests and for a program with no engine
 ModelFolder(string? root = null);

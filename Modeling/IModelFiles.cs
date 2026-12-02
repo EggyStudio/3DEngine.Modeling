@@ -88,4 +88,22 @@ public sealed record ModelPart(
     string? Material,
     IReadOnlyList<Vector3>? Normals = null,
     IReadOnlyList<Vector2>? Uvs = null,
-    MaterialDescription? Look = null);
+    MaterialDescription? Look = null)
+{
+    /// <summary>
+    /// The face each triangle was cut from, one number for each triangle, the triangles of a face
+    /// sharing one and a negative number naming none, or null where the file names no faces.
+    /// </summary>
+    /// <remarks>
+    /// A file the module wrote keeps its faces so an import joins their triangles back into them,
+    /// quads and larger faces whatever their shape, where a file from elsewhere is joined by the
+    /// plane its triangles lie in. A reader that does not know them leaves this null.
+    /// </remarks>
+    public IReadOnlyList<int>? FaceOf { get; init; }
+
+    /// <summary>
+    /// The edges the file marks as seams, each as the places of its two ends in the file's space
+    /// as the nodes place them, or null.
+    /// </summary>
+    public IReadOnlyList<(Vector3 From, Vector3 To)>? Seams { get; init; }
+}

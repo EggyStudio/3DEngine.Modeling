@@ -31,14 +31,23 @@ public static class EditMeshBuild
     /// draws nothing and keeps the slot's mesh for faces put in it later, and which the collider
     /// leaves out.
     /// </remarks>
-    public static (MeshVertex[] Vertices, uint[] Indices)[] Slots(EditMesh mesh)
+    public static (MeshVertex[] Vertices, uint[] Indices)[] Slots(EditMesh mesh) =>
+        [.. Faced(mesh).Select(slot => (slot.Vertices, slot.Indices))];
+
+    /// <summary>
+    /// What <see cref="Slots"/> builds, with the number of triangles each face of a slot was cut
+    /// into, in the order the faces are in the slot's triangles, which a glTF file keeps so an
+    /// import joins the triangles of a face back into it.
+    /// </summary>
+    internal static (MeshVertex[] Vertices, uint[] Indices, int[] Triangles)[] Faced(EditMesh mesh)
     {
         // What is built is the mesh with its modifiers applied, which leave it as it was shaped.
         mesh = mesh.Modified();
         var slots = mesh.Slots.Count;
         var vertices = new List<MeshVertex>[slots];
         var indices = new List<uint>[slots];
-        for (int slot = 0; slot < slots; slot++) (vertices[slot], indices[slot]) = ([], []);
+        var cuts = new List<int>[slots];
+        for (int slot = 0; slot < slots; slot++) (vertices[slot], indices[slot], cuts[slot]) = ([], [], []);
 
         var areas = new Vector3[mesh.FaceCount];
         var around = new List<int>?[mesh.VertexCount];
@@ -64,13 +73,15 @@ public static class EditMeshBuild
                 var cornerNormal = smooth > 0 ? Smoothed(mesh, corners[i], normal, smooth, areas, around) : normal;
                 vertices[slot].Add(new MeshVertex(points[i], cornerNormal, uvs[i]));
             }
-            foreach (var index in EarClipping.Cut(points, areas[face])) indices[slot].Add(first + (uint)index);
+            var cut = EarClipping.Cut(points, areas[face]);
+            foreach (var index in cut) indices[slot].Add(first + (uint)index);
+            cuts[slot].Add(cut.Length / 3);
         }
 
         var empty = new MeshVertex(mesh.Bounds.Min, Vector3.UnitY, Vector2.Zero);
-        var built = new (MeshVertex[], uint[])[slots];
+        var built = new (MeshVertex[], uint[], int[])[slots];
         for (int slot = 0; slot < slots; slot++)
-            built[slot] = indices[slot].Count > 0 ? ([.. vertices[slot]], [.. indices[slot]]) : ([empty, empty, empty], [0, 1, 2]);
+            built[slot] = indices[slot].Count > 0 ? ([.. vertices[slot]], [.. indices[slot]], [.. cuts[slot]]) : ([empty, empty, empty], [0, 1, 2], [1]);
         return built;
     }
 

@@ -35,7 +35,20 @@ internal static class GltfReader
     // the file has them.
     private readonly record struct Corner(Vector3 Position, Vector3? Normal, Vector2? Uv);
 
-    private readonly record struct Triangle(Corner A, Corner B, Corner C, int Material);
+    // A triangle, the face of the file's own it was cut from, one number the triangles of a face
+    // share, or minus one where the file names none.
+    private readonly record struct Triangle(Corner A, Corner B, Corner C, int Material, int Face);
+
+    private readonly record struct Seam(Vector3 From, Vector3 To, int Material);
+
+    // What the walk of the nodes gathers, the triangles and the seams the file kept, and the count
+    // of faces named so far.
+    private sealed class Gathered
+    {
+        public readonly List<Triangle> Triangles = [];
+        public readonly List<Seam> Seams = [];
+        public int Faces;
+    }
 
     /// <summary>The file's meshes in the scene's space, a part for each material.</summary>
     /// <param name="path">The file's path, which a buffer beside it is found from.</param>
@@ -96,7 +109,7 @@ internal static class GltfReader
         var named = path.Replace('\\', '/');
         var materials = Array(root, "materials").Select((material, index) =>
             (Name: material.TryGetProperty("name", out var name) ? name.GetString() : null, Look: MaterialImport.FromGltf(root, index, named))).ToArray();
-        var triangles = new List<Triangle>();
+        var gathered = new Gathered();
 
         // The default scene's nodes, or every node no other names as a child where there is none.
         var nodes = Array(root, "nodes");
@@ -113,10 +126,11 @@ internal static class GltfReader
             roots = Enumerable.Range(0, nodes.Length).Where(node => !children.Contains(node));
         }
 
-        foreach (var node in roots) Walk(file, nodes, node, Matrix4x4.Identity, triangles, 0);
+        foreach (var node in roots) Walk(file, nodes, node, Matrix4x4.Identity, gathered, 0);
 
         // A part for each material in the order the file names them, its triangles' corners each a
         // vertex of their own, which the import welds.
+        var triangles = gathered.Triangles;
         return triangles.GroupBy(triangle => triangle.Material).OrderBy(group => group.Key).Select(group =>
         {
             var corners = group.SelectMany(triangle => (Corner[])[triangle.A, triangle.B, triangle.C]).ToArray();
@@ -124,13 +138,19 @@ internal static class GltfReader
             var name = known && !string.IsNullOrWhiteSpace(materials[group.Key].Name) ? materials[group.Key].Name : null;
             Vector3[]? normals = corners.All(corner => corner.Normal is not null) ? [.. corners.Select(corner => corner.Normal!.Value)] : null;
             Vector2[]? uvs = corners.All(corner => corner.Uv is not null) ? [.. corners.Select(corner => corner.Uv!.Value)] : null;
+            var faces = group.Any(triangle => triangle.Face >= 0) ? group.Select(triangle => triangle.Face).ToArray() : null;
+            var seams = gathered.Seams.Where(seam => seam.Material == group.Key).Select(seam => (seam.From, seam.To)).ToArray();
             return new ModelPart([.. corners.Select(corner => corner.Position)], Enumerable.Range(0, corners.Length).ToArray(), name, normals, uvs,
-                known ? materials[group.Key].Look : null);
+                known ? materials[group.Key].Look : null)
+            {
+                FaceOf = faces,
+                Seams = seams.Length > 0 ? seams : null,
+            };
         }).ToArray();
     }
 
     /// <summary>Reads a node's mesh in the scene's space, and its children's below it.</summary>
-    private static void Walk(Source file, JsonElement[] nodes, int index, Matrix4x4 parent, List<Triangle> triangles, int depth)
+    private static void Walk(Source file, JsonElement[] nodes, int index, Matrix4x4 parent, Gathered gathered, int depth)
     {
         if (depth > 64) throw new InvalidDataException("its nodes are children of one another past 64 deep");
 
@@ -140,13 +160,13 @@ internal static class GltfReader
         if (node.TryGetProperty("mesh", out var mesh))
         {
             var mirrored = world.GetDeterminant() < 0f;
-            foreach (var primitive in Array(Array(file.Root, "meshes")[mesh.GetInt32()], "primitives")) Primitive(file, primitive, world, mirrored, triangles);
+            foreach (var primitive in Array(Array(file.Root, "meshes")[mesh.GetInt32()], "primitives")) Primitive(file, primitive, world, mirrored, gathered);
         }
 
-        foreach (var child in Array(node, "children")) Walk(file, nodes, child.GetInt32(), world, triangles, depth + 1);
+        foreach (var child in Array(node, "children")) Walk(file, nodes, child.GetInt32(), world, gathered, depth + 1);
     }
 
-    private static void Primitive(Source file, JsonElement primitive, Matrix4x4 world, bool mirrored, List<Triangle> triangles)
+    private static void Primitive(Source file, JsonElement primitive, Matrix4x4 world, bool mirrored, Gathered gathered)
     {
         var mode = primitive.TryGetProperty("mode", out var given) ? given.GetInt32() : 4;
         if (mode is not (4 or 5 or 6)) return;
@@ -171,13 +191,46 @@ internal static class GltfReader
             return new Corner(point, facing, uvs is null ? null : new Vector2(uvs[2 * vertex], uvs[2 * vertex + 1]));
         }
 
-        void Add(int a, int b, int c) =>
-            triangles.Add(mirrored ? new Triangle(At(a), At(c), At(b), material) : new Triangle(At(a), At(b), At(c), material));
+        // The faces the file's own writer kept, how many triangles each was cut into, which hold
+        // where they add up to the triangles there are, and the seams it kept, placed as the
+        // vertices are.
+        var kept = primitive.TryGetProperty("extras", out var extras) && extras.ValueKind == JsonValueKind.Object
+            && extras.TryGetProperty(GltfWriter.KeptName, out var found) && found.ValueKind == JsonValueKind.Object ? found : default;
+        var face = new int[mode == 4 ? order.Length / 3 : 0];
+        System.Array.Fill(face, -1);
+        if (mode == 4 && order.Length % 3 == 0 && kept.ValueKind == JsonValueKind.Object && kept.TryGetProperty("faceTriangles", out var counts)
+            && counts.ValueKind == JsonValueKind.Array)
+        {
+            var cuts = counts.EnumerateArray().Select(count => count.GetInt32()).ToArray();
+            if (cuts.All(count => count > 0) && cuts.Sum(count => (long)count) == face.Length)
+            {
+                var at = 0;
+                foreach (var cut in cuts)
+                {
+                    for (var i = 0; i < cut; i++) face[at++] = gathered.Faces;
+                    gathered.Faces++;
+                }
+            }
+        }
+
+        if (kept.ValueKind == JsonValueKind.Object && kept.TryGetProperty("seams", out var seams) && seams.ValueKind == JsonValueKind.Array)
+        {
+            foreach (var seam in seams.EnumerateArray())
+            {
+                var n = seam.EnumerateArray().Select(number => number.GetSingle()).ToArray();
+                if (n.Length != 6 || n.Any(number => !float.IsFinite(number))) continue;
+                gathered.Seams.Add(new Seam(Vector3.Transform(new Vector3(n[0], n[1], n[2]), world), Vector3.Transform(new Vector3(n[3], n[4], n[5]), world), material));
+            }
+        }
+
+        var triangles = gathered.Triangles;
+        void Add(int a, int b, int c, int owner = -1) =>
+            triangles.Add(mirrored ? new Triangle(At(a), At(c), At(b), material, owner) : new Triangle(At(a), At(b), At(c), material, owner));
 
         switch (mode)
         {
             case 4:
-                for (var i = 0; i + 2 < order.Length; i += 3) Add(order[i], order[i + 1], order[i + 2]);
+                for (var i = 0; i + 2 < order.Length; i += 3) Add(order[i], order[i + 1], order[i + 2], face[i / 3]);
                 break;
             case 5:
                 // Every other triangle of a strip runs the other way, which its first two corners

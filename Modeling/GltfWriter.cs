@@ -40,6 +40,18 @@ internal static class GltfWriter
         public string? OcclusionMap { get; init; }
         public string? MetallicRoughnessMap { get; init; }
         public string? EmissiveMap { get; init; }
+
+        /// <summary>The tangent of each vertex, its hand in W, or null for none.</summary>
+        public Vector4[]? Tangents { get; init; }
+
+        /// <summary>
+        /// The number of triangles each face was cut into, in the order of the indices, or null
+        /// where the faces are not kept.
+        /// </summary>
+        public int[]? FaceTriangles { get; init; }
+
+        /// <summary>The seams of the faces, each as the places of its two ends.</summary>
+        public IReadOnlyList<(Vector3 From, Vector3 To)>? Seams { get; init; }
     }
 
     /// <summary>
@@ -64,7 +76,7 @@ internal static class GltfWriter
 
         const int ArrayBuffer = 34962, ElementArrayBuffer = 34963;
         var accessors = new List<Action<Utf8JsonWriter>>();
-        var meshes = new List<(int Position, int Normal, int Uv, int Indices, int Material)>();
+        var meshes = new List<(int Position, int Normal, int Uv, int Tangent, int Indices, int Material)>();
         for (int p = 0; p < primitives.Count; p++)
         {
             var (vertices, indices) = (primitives[p].Vertices, primitives[p].Indices);
@@ -97,7 +109,9 @@ internal static class GltfWriter
             var normal = Accessor(View(MemoryMarshal.AsBytes(normals.AsSpan()), ArrayBuffer), Float, normals.Length, "VEC3");
             var uv = Accessor(View(MemoryMarshal.AsBytes(uvs.AsSpan()), ArrayBuffer), Float, uvs.Length, "VEC2");
             var index = Accessor(View(MemoryMarshal.AsBytes(indices.AsSpan()), ElementArrayBuffer), UnsignedInt, indices.Length, "SCALAR");
-            meshes.Add((position, normal, uv, index, p));
+            var tangent = primitives[p].Tangents is { } tangents
+                ? Accessor(View(MemoryMarshal.AsBytes(tangents.AsSpan()), ArrayBuffer), Float, tangents.Length, "VEC4") : -1;
+            meshes.Add((position, normal, uv, tangent, index, p));
         }
         while (buffer.Length % 4 != 0) buffer.WriteByte(0);
 
@@ -153,17 +167,19 @@ internal static class GltfWriter
             json.WriteStartObject();
             json.WriteString("name", name);
             json.WriteStartArray("primitives");
-            foreach (var (position, normal, uv, index, material) in meshes)
+            foreach (var (position, normal, uv, tangent, index, material) in meshes)
             {
                 json.WriteStartObject();
                 json.WriteStartObject("attributes");
                 json.WriteNumber("POSITION", position);
                 json.WriteNumber("NORMAL", normal);
+                if (tangent >= 0) json.WriteNumber("TANGENT", tangent);
                 json.WriteNumber("TEXCOORD_0", uv);
                 json.WriteEndObject();
                 json.WriteNumber("indices", index);
                 json.WriteNumber("material", material);
                 json.WriteNumber("mode", 4);
+                WriteKept(json, primitives[material]);
                 json.WriteEndObject();
             }
             json.WriteEndArray();
@@ -267,6 +283,42 @@ internal static class GltfWriter
         if (!embed) files.WriteBytes(bin, buffer.ToArray());
         return files.WriteBytes(path, text.ToArray());
     }
+
+    // What a glTF file has no place for, the faces the triangles were cut from and the seams, in
+    // the primitive's extras, where a reader that does not know them leaves them.
+    private static void WriteKept(Utf8JsonWriter json, Primitive primitive)
+    {
+        var seams = primitive.Seams is { Count: > 0 } ? primitive.Seams : null;
+        if (primitive.FaceTriangles is null && seams is null) return;
+        json.WriteStartObject("extras");
+        json.WriteStartObject(KeptName);
+        if (primitive.FaceTriangles is { } faces)
+        {
+            json.WriteStartArray("faceTriangles");
+            foreach (var count in faces) json.WriteNumberValue(count);
+            json.WriteEndArray();
+        }
+
+        if (seams is not null)
+        {
+            json.WriteStartArray("seams");
+            foreach (var (from, to) in seams)
+            {
+                json.WriteStartArray();
+                foreach (var number in new[] { from.X, from.Y, from.Z, to.X, to.Y, to.Z }) json.WriteNumberValue(number);
+                json.WriteEndArray();
+            }
+
+            json.WriteEndArray();
+        }
+
+        json.WriteEndObject();
+        json.WriteEndObject();
+    }
+
+    /// <summary>The name the file keeps what it has no place for under, in a primitive's
+    /// extras.</summary>
+    public const string KeptName = "modeling";
 
     private static void WriteTexture(Utf8JsonWriter json, string name, int? texture)
     {

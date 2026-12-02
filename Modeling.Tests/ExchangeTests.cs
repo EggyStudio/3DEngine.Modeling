@@ -89,7 +89,7 @@ public sealed class ExchangeTests : IDisposable
             Assert.True(accessor.GetProperty("bufferView").GetInt32() < views.Length);
             Assert.Contains(accessor.GetProperty("componentType").GetInt32(), new[] { 5125, 5126 });
             Assert.True(accessor.GetProperty("count").GetInt32() > 0);
-            Assert.Contains(accessor.GetProperty("type").GetString(), new[] { "SCALAR", "VEC2", "VEC3" });
+            Assert.Contains(accessor.GetProperty("type").GetString(), new[] { "SCALAR", "VEC2", "VEC3", "VEC4" });
         }
 
         // A slot with no faces has no primitive, so the house has two, each with its material.
@@ -137,9 +137,9 @@ public sealed class ExchangeTests : IDisposable
 
         var whole = _folder.Mesh();
         whole.Import("whole.gltf");
-        // The two halves' faces in one plane are joined, so the box is six faces again, its
-        // vertices on the plane between them left on the outlines of the faces they cross.
-        Assert.Equal(6, whole.FaceCount);
+        // The file names the faces of the mesh with its modifiers, a half's face and its copy two,
+        // so the box is the ten faces it was written as, closed round the plane between them.
+        Assert.Equal(10, whole.FaceCount);
         Assert.True(whole.IsClosed);
         Assert.Equal(8, whole.Volume, Close);
     }
@@ -304,5 +304,183 @@ public sealed class ExchangeTests : IDisposable
         });
         var look = Assert.Single(_folder.Files.ReadModel(spaced)).Look!;
         Assert.Equal("textures/old stone.png", look.PictureOf(Materials.PictureRole.BaseColor)?.Picture.Path);
+    }
+
+    // The vertex at a place, which a model read back numbers in an order of its own.
+    private static int VertexAt(EditMesh mesh, Vector3 point) =>
+        Enumerable.Range(0, mesh.VertexCount).Single(vertex => (mesh.Position(vertex) - point).Length() < 1e-4f);
+
+    // Every edge marked a seam, as the pair of its ends' places, in an order of its own.
+    private static string[] SeamPlaces(EditMesh mesh) =>
+        [.. Enumerable.Range(0, mesh.VertexCount).SelectMany(a => Enumerable.Range(a + 1, mesh.VertexCount - a - 1)
+            .Where(b => mesh.IsSeam(a, b)).Select(b => string.Join(' ', new[] { Round(mesh.Position(a)), Round(mesh.Position(b)) }
+                .OrderBy(point => (point.X, point.Y, point.Z)).Select(point => $"{point.X} {point.Y} {point.Z}")))).Order()];
+
+    [Fact]
+    public void The_Quads_Of_A_Mesh_Written_And_Read_Stay_Quads_With_The_Volume_They_Had()
+    {
+        var room = _folder.Mesh();
+        room.Room(new Vector3(4, 3, 5), 0.2f);
+        room.Export("room.gltf");
+
+        // a file this module wrote names its faces, so they are read as they were drawn
+        var part = Assert.Single(_folder.Files.ReadModel("room.gltf"));
+        Assert.NotNull(part.FaceOf);
+
+        var again = _folder.Mesh();
+        again.Import("room.gltf");
+        Assert.Equal(Counts(room), Counts(again));
+        Assert.Equal(room.Volume, again.Volume, Close);
+    }
+
+    [Fact]
+    public void A_Face_That_Is_Not_Flat_Is_Read_Back_As_The_One_Face_It_Was()
+    {
+        var bent = _folder.Mesh();
+        bent.Box(Vector3.One);
+        bent.SelectInside(Vector3.One - new Vector3(0.01f), Vector3.One + new Vector3(0.01f));
+        bent.Move(new Vector3(0, 0.3f, 0));
+        bent.Export("bent.gltf");
+
+        // the planes of its triangles differ, so only the names hold it together
+        var again = _folder.Mesh();
+        again.Import("bent.gltf");
+        Assert.Equal(6, again.FaceCount);
+        Assert.True(again.IsClosed);
+
+        // the same file with the names taken out has the bent top still two triangles, the five
+        // flat faces joined by their planes
+        var stripped = RewriteExtras("bent", extras => extras.Remove("modeling"));
+        var bare = _folder.Mesh();
+        bare.Import(stripped);
+        Assert.Equal(7, bare.FaceCount);
+    }
+
+    [Fact]
+    public void Seams_Marked_On_A_Mesh_Are_Marked_On_The_Mesh_Read_From_Its_File()
+    {
+        var box = _folder.Mesh();
+        box.Box(new Vector3(2, 1, 1));
+        var low = VertexAt(box, new Vector3(2, 0, 0));
+        var high = VertexAt(box, new Vector3(2, 0, 1));
+        var top = VertexAt(box, new Vector3(2, 1, 1));
+        box.SelectEdges([(low, high), (high, top)]);
+        box.MarkSeams();
+        box.Export("seamed.gltf");
+
+        var again = _folder.Mesh();
+        again.Import("seamed.gltf");
+        Assert.Equal(2, again.SeamCount);
+        Assert.Equal(SeamPlaces(box), SeamPlaces(again));
+
+        // an edge that was not marked is not
+        Assert.False(again.IsSeam(VertexAt(again, Vector3.Zero), VertexAt(again, new Vector3(0, 1, 0))));
+    }
+
+    [Fact]
+    public void A_Seam_Reaches_The_File_Through_The_Modifiers_Applied_To_The_Mesh()
+    {
+        var box = _folder.Mesh();
+        box.Box(Vector3.One);
+        box.SelectEdges([(VertexAt(box, new Vector3(1, 0, 0)), VertexAt(box, new Vector3(1, 0, 1)))]);
+        box.MarkSeams();
+        box.ModifierMirror("y", new Vector3(0, 1, 0));
+        box.Export("mirrored.gltf");
+
+        // the edge of the box, which the modifier's copy of the faces does not mark again
+        var again = _folder.Mesh();
+        again.Import("mirrored.gltf");
+        Assert.Equal(1, again.SeamCount);
+        Assert.Equal(10, again.FaceCount);
+    }
+
+    [Fact]
+    public void Every_Primitive_Carries_Tangents_The_Triangles_Give_Its_Corners()
+    {
+        var made = _folder.Mesh();
+        made.Cylinder(1, 2, 12);
+        made.Export("tube.gltf");
+
+        var path = _folder.File("tube.gltf");
+        var root = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(path))!.AsObject();
+        var primitive = root["meshes"]![0]!["primitives"]![0]!.AsObject();
+        var accessor = root["accessors"]![primitive["attributes"]!["TANGENT"]!.GetValue<int>()]!.AsObject();
+        Assert.Equal(("VEC4", 5126), (accessor["type"]!.GetValue<string>(), accessor["componentType"]!.GetValue<int>()));
+
+        var built = EditMeshBuild.Slots(made).Single();
+        Assert.Equal(built.Vertices.Length, accessor["count"]!.GetValue<int>());
+
+        // read from the buffer, they are the ones the build gives, a unit way and a hand of one
+        var view = root["bufferViews"]![accessor["bufferView"]!.GetValue<int>()]!;
+        var bytes = File.ReadAllBytes(_folder.File("tube.bin"));
+        var offset = view["byteOffset"]?.GetValue<int>() ?? 0;
+        var expected = EditMeshBuild.Tangents(built.Vertices, built.Indices);
+        for (int i = 0; i < expected.Length; i++)
+        {
+            var at = offset + i * 16;
+            var read = new Vector4(BitConverter.ToSingle(bytes, at), BitConverter.ToSingle(bytes, at + 4), BitConverter.ToSingle(bytes, at + 8), BitConverter.ToSingle(bytes, at + 12));
+            Assert.Equal(expected[i], read);
+            Assert.Equal(1f, new Vector3(read.X, read.Y, read.Z).Length(), Close);
+            Assert.Equal(1f, MathF.Abs(read.W));
+        }
+    }
+
+    [Fact]
+    public void A_Face_Read_Back_Has_The_Tangents_Its_Coordinates_Gave_It()
+    {
+        var made = _folder.Mesh();
+        made.Box(new Vector3(2, 1, 1));
+        made.SelectFacing(Vector3.UnitY);
+        made.UvRotate(30);
+        made.Export("turned.gltf");
+
+        var again = _folder.Mesh();
+        again.Import("turned.gltf");
+
+        // a corner's tangent follows from its place, normal and coordinates, which all came back
+        var before = EditMeshBuild.Slots(made).Single();
+        var after = EditMeshBuild.Slots(again).Single();
+        var found = Tangents(before);
+        foreach (var (key, tangent) in Tangents(after)) Assert.Equal(found[key], tangent, new Vector4Close(1e-3f));
+    }
+
+    // Each corner's tangent by its place and normal, which a corner of a box has one of each for.
+    private static Dictionary<(Vector3, Vector3, Vector2), Vector4> Tangents((MeshVertex[] Vertices, uint[] Indices) built)
+    {
+        var tangents = EditMeshBuild.Tangents(built.Vertices, built.Indices);
+        return built.Vertices.Select((vertex, i) => (Key: (Round(vertex.Position), Round(vertex.Normal), Round(vertex.Uv)), Tangent: tangents[i]))
+            .GroupBy(pair => pair.Key).ToDictionary(group => group.Key, group => group.First().Tangent);
+    }
+
+    [Fact]
+    public void A_Count_Of_Triangles_That_Does_Not_Add_Up_Is_Left_Unread_And_The_File_Joins_By_Plane()
+    {
+        var box = _folder.Mesh();
+        box.Box(Vector3.One);
+        box.Export("wrong.gltf");
+        var wrong = RewriteExtras("wrong", extras => extras["modeling"]!["faceTriangles"] = new System.Text.Json.Nodes.JsonArray(2, 2, 2, 2, 2, 3));
+
+        Assert.Null(Assert.Single(_folder.Files.ReadModel(wrong)).FaceOf);
+        var again = _folder.Mesh();
+        again.Import(wrong);
+        Assert.Equal(6, again.FaceCount);
+    }
+
+    [Fact]
+    public void A_File_Of_Another_Writer_Has_No_Names_And_Is_Joined_By_Plane()
+    {
+        var part = _folder.Files.ReadModel(TwoPieces).First();
+        Assert.Null(part.FaceOf);
+        Assert.Null(part.Seams);
+    }
+
+    // The file of a mesh already written, its first primitive's extras edited and written again
+    // beside it, with the name of the new file.
+    private string RewriteExtras(string name, Action<System.Text.Json.Nodes.JsonObject> edit)
+    {
+        var root = System.Text.Json.Nodes.JsonNode.Parse(File.ReadAllText(_folder.File($"{name}.gltf")))!.AsObject();
+        edit(root["meshes"]![0]!["primitives"]![0]!["extras"]!.AsObject());
+        File.WriteAllText(_folder.File($"{name}-edited.gltf"), root.ToJsonString());
+        return $"{name}-edited.gltf";
     }
 }
