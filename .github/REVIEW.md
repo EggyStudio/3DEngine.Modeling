@@ -164,6 +164,14 @@ pointer. One commit an engine, after item 3's first part.
     edge of the result has two faces at the sphere's three sizes and a capture of the cut. One
     commit.
 
+15. **A face from its corners.** Chosen on 2026-12-02 for Vegetation's item 9. The edit mesh's faces
+    come from the primitives and the tube, and nothing public adds a face from given corner places
+    with their texture coordinates; one method adds a face from its corners in order with each
+    corner's uv and a slot, sharing a corner with an existing one where the place and uv are equal,
+    with its recipe line and a test that a quad added, written and read keeps its corners, uvs and
+    slot, and that thirty thousand quads add in linear time. Vegetation's leaf cards and frond
+    strips take it. One commit.
+
 ## Verdicts
 
 None yet.
@@ -892,3 +900,21 @@ took 36 s in a debug build against the budget of 30 s, so it is not in the theor
 at 1,000 and 5,000 sides are still closed. The capture is in `.github/assets/readings`, the sphere
 cut and a pole with one of the thin faces. The 37,000 faces take 28 s in a release build, which is
 the chain of the tree item 12's Reply records and not changed here.
+
+Item 15, a face from its corners, in one commit. `EditMesh.AddPolygon(corners, uvs, slot)` adds
+one face from its corner places in order with a texture coordinate for each and a slot, selects it,
+and writes `polygon SLOT X Y Z U V X Y Z U V` and on, which the recipe reads back and `model.polygon`
+runs. It is not called `Face` because the edit mesh has a private class of that name. A corner
+takes the vertex of an earlier one where the place is within the join's hundredth of a millimeter
+and the coordinates are equal, so the quads of a strip share their sides and a card at the place
+of another with other coordinates is a vertex of its own, as a seam makes one, where welding by
+place alone would have joined unrelated cards at an edge. The lookup is a table by place and
+coordinates kept between calls and made again from the faces when any other operation has moved
+the mesh's version, so a run of adds costs its corners, and one interleaved with other operations
+costs the mesh's faces at each turn, which is said in the method's remarks. Thirty thousand quads
+in a strip add in 0.2 s in a debug build against the budget of 30 s, with 60,002 vertices. The
+tests, in `PolygonTests`, hold that a quad added keeps its corners, coordinates and slot, that the
+same quad written as glTF and read back has them, that it comes back from its recipe and through
+undo, that corners are shared and split as above, and that a refused face leaves the mesh as it
+was. The suite of 265 passes, the strict build is clean, the README's count of commands is 66 and
+the cheatsheet is written again. No capture is made, since the item has no picture to show.

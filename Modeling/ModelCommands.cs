@@ -131,6 +131,7 @@ public sealed class ModelCommands
         yield return Operation("flip", "Turns the selected faces the other way.", "");
         yield return Operation("triangulate", "Cuts the selected faces into triangles.", "");
         yield return Operation("duplicate", "Copies the selected faces in place.", "");
+        yield return Operation("polygon", "Adds a face from its corners, each with its texture coordinates.", "<slot> (<x y z u v>)...", makes: true);
         yield return Operation("join", "Adds another model from its recipe's file.", "<path>", makes: true);
         yield return Operation("import", "Adds the meshes of a model file as faces.", "<path>", makes: true);
         yield return Operation("bevel", "Bevels the selected edges.", "<width> [<segments>]");

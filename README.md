@@ -88,8 +88,8 @@ file starts with `model 1` and ends in `.model`.
 An engine's console takes the model commands from `ModelCommands`, made over a `ModelStore` of
 the engine's files and the engine's `IModelScene`, by registering every `ModelCommand` of
 `ModelCommands.All` under its name, its summary and its usage, and running a line with
-`ModelCommand.Run` or `ModelCommands.Run`. `ModelCommands.All` holds 65 commands, 11 that make,
-name, read, write, show and forget a model and one for each of the recipe's 54 operations, each
+`ModelCommand.Run` or `ModelCommands.Run`. `ModelCommands.All` holds 66 commands, 11 that make,
+name, read, write, show and forget a model and one for each of the recipe's 55 operations, each
 answering a `CommandAnswer` whose `Code` a console that names its failures takes as it is. A
 program names its own meshes in the store with `ModelStore.Name`, so they answer to the commands.
 
@@ -279,6 +279,7 @@ The operations and their lines are these.
 - `flip`, turns the selected faces the other way.
 - `triangulate`, cuts the selected faces into triangles.
 - `duplicate`, copies the selected faces in place.
+- `polygon <slot> (<x y z u v>)...`, adds a face from its corners, each with its texture coordinates.
 - `join <path>`, adds another model from its recipe's file.
 - `import <path>`, adds the meshes of a model file as faces.
 - `bevel <width> [<segments>]`, bevels the selected edges.

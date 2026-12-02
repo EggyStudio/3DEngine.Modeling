@@ -48,6 +48,8 @@ there, and one of them at 0.0004 m across with the faces round it.
 
 Commits that day
 
+- `0f3e252` A thin face is kept where solid faces lie across its edges, so no edge is left with one
+  face.
 - `b1834ac` A cylinder cut by a box keeps its cap closed at any count of sides, since a convex face
   goes to the boolean whole.
 - `349ac95` A boolean's ear cut, mend, grouping and join no longer grow with the square or cube of

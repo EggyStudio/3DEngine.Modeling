@@ -72,6 +72,7 @@ public sealed class CommandUsageTests : IDisposable
         ["model.flip"] = ["model.flip crate"],
         ["model.triangulate"] = ["model.triangulate crate"],
         ["model.duplicate"] = ["model.duplicate crate"],
+        ["model.polygon"] = ["model.polygon crate leaf 0 0 0 0 0 1 0 0 1 0 1 1 0 1 1 0 1 0 0 1"],
         ["model.join"] = ["model.join crate models/pillar.model"],
         ["model.import"] = ["model.import crate models/lid.gltf"],
         ["model.bevel"] = ["model.select crate edge 0 1; model.bevel crate 0.1", "model.select crate edge 0 1; model.bevel crate 0.1 2"],

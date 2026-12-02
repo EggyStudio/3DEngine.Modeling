@@ -242,6 +242,7 @@ public sealed partial class EditMesh
                 case "cylinder": mesh.Cylinder(Number(), Number(), Count(), Where(out centered), centered); break;
                 case "cone": mesh.Cone(Number(), Number(), Count(), Where(out centered), centered); break;
                 case "tube": Tube(mesh); break;
+                case "polygon": Polygon(mesh); break;
                 case "stairs": mesh.Stairs(Count(), Number(), Number(), Number(), Where(out centered), centered); break;
                 case "arch": mesh.Arch(Number(), Number(), Number(), Count(), Where(out centered), centered); break;
                 case "sphere": mesh.Sphere(Number(), Count(), Count(), Where(out centered), centered); break;
@@ -630,6 +631,19 @@ public sealed partial class EditMesh
                 radii.Add(Number());
             }
             mesh.Tube(points, radii, sides, wrap);
+        }
+
+        private void Polygon(EditMesh mesh)
+        {
+            var slot = Word("a slot's name");
+            var corners = new List<Vector3>();
+            var uvs = new List<Vector2>();
+            while (_at < words.Length)
+            {
+                corners.Add(Vector());
+                uvs.Add(new Vector2(Number(), Number()));
+            }
+            mesh.AddPolygon(corners, uvs, slot);
         }
 
         private Vector3 Vector() => new(Number(), Number(), Number());

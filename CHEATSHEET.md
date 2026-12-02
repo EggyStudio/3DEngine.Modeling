@@ -88,6 +88,7 @@ void ModifierTriangulate();                              // Adds a modifier that
 void ModifierMove(int from, int to);                     // Moves a modifier from one place in the stack to another, the ones between moving up or down one
 void ModifierRemove(int index);                          // Takes a modifier out of the stack
 void ModifierApply(int index);                           // Does a modifier to the mesh itself, as though it were first in the stack, and takes it out, the selection left as nothing
+void AddPolygon(IReadOnlyList<Vector3> corners, IReadOnlyList<Vector2> uvs, string slot = "default");  // Adds one face from its corners in order, each with its own texture coordinates, in a slot, and selects it
 void Box(Vector3 size, Vector3 at = default, bool centered = false);  // Adds a box, eight vertices and six faces of four corners, as wide along X, tall along Y and deep along Z as size
 void Plane(float width, float depth, Vector3 at = default, bool centered = false);  // Adds a flat rectangle facing up, four vertices and one face whose four edges are open
 void Cylinder(float radius, float height, int sides, Vector3 at = default, bool centered = false);  // Adds a cylinder standing along Y, its round side made of flat sides
