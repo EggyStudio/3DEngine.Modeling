@@ -284,6 +284,7 @@ public sealed partial class EditMesh
                 case "ramp": mesh.Ramp(Number(), Number(), Number(), Where(out centered), centered); break;
                 case "epsilon": mesh.Epsilon(Number()); break;
                 case "uv": Uv(mesh); break;
+                case "seam": Seam(mesh); break;
                 case "slot": Slot(mesh); break;
                 default: throw new FormatException($"{words[0]} is not an operation of a model's recipe.");
             }
@@ -433,7 +434,7 @@ public sealed partial class EditMesh
 
         private void Uv(EditMesh mesh)
         {
-            var what = Word("planar, box, cylinder, sphere, move, scale, rotate, density or reset");
+            var what = Word("planar, box, cylinder, sphere, move, scale, rotate, density, unwrap, pack or reset");
             switch (what)
             {
                 case "planar":
@@ -463,11 +464,38 @@ public sealed partial class EditMesh
                 case "density":
                     mesh.UvDensity(Number(), Count());
                     return;
+                case "unwrap":
+                    mesh.UvUnwrap(_at < words.Length ? Number() : EditMesh.DefaultMargin);
+                    return;
+                case "pack":
+                    mesh.UvPack(_at < words.Length ? Number() : EditMesh.DefaultMargin);
+                    return;
                 case "reset":
                     mesh.UvReset();
                     return;
                 default:
-                    throw new FormatException($"uv {what} is none of planar, box, cylinder, sphere, move, scale, rotate, density or reset.");
+                    throw new FormatException($"uv {what} is none of planar, box, cylinder, sphere, move, scale, rotate, density, unwrap, pack or reset.");
+            }
+        }
+
+        private void Seam(EditMesh mesh)
+        {
+            if (_at >= words.Length)
+            {
+                mesh.MarkSeams();
+                return;
+            }
+            var what = Word("remove or clear");
+            switch (what)
+            {
+                case "remove":
+                    mesh.UnmarkSeams();
+                    return;
+                case "clear":
+                    mesh.ClearSeams();
+                    return;
+                default:
+                    throw new FormatException($"seam {what} is none of remove or clear.");
             }
         }
 

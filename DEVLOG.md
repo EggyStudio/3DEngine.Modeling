@@ -15,6 +15,17 @@ of 12 vertices by select loop 12 13, the bevel of 0.15 m in two segments of that
 that ring of 12 vertices at 1 m selected as one loop, and the same ring after slide 0.5 at 1.5 m, 26
 faces closed holding the 6 cubic meters still.
 
+![](.github/assets/readings/2026-12-02-item-9-unwrap.webp)
+Three panels of a bent tapering horn of 14 sides and 12 rings with one seam along it: a single
+projection from the front under a checker, whose texel density spread is 17.71, the same horn after
+uv unwrap 0.02 with its checker following the surface at a spread of 1.80, and the unwrapped
+island's faces in the unit square as a fan, one island of 154 faces with 11 seams marked.
+
+Commits that day
+
+- `a7d7239` Selection takes loops, rings, linked pieces and sharp edges, and a selected loop or
+  chain slides along the faces beside it.
+
 ## 2026-11-30
 
 Commits that day

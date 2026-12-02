@@ -327,6 +327,7 @@ public sealed partial class EditMesh
             made.Add(AddFace(face.Corners.Select(corner => corner + offset).ToArray(), SlotIndex(other._slots[face.Slot], other._looks[face.Slot]), face.Smooth,
                 face.Uvs is { } uvs ? [.. uvs] : null));
 
+        foreach (var (low, high) in other._seams) _seams.Add((low + offset, high + offset));
         _selectedFaces.Clear();
         _selectedFaces.UnionWith(made);
         _selectedVertices.Clear();
@@ -500,6 +501,11 @@ public sealed partial class EditMesh
         var selected = _selectedVertices.Where(vertex => moved[vertex] >= 0).Select(vertex => moved[vertex]).ToArray();
         _selectedVertices.Clear();
         _selectedVertices.UnionWith(selected);
+
+        // A seam goes with a vertex it ran to and follows the ones that stay to their new numbers.
+        var seams = _seams.Where(seam => moved[seam.Low] >= 0 && moved[seam.High] >= 0).Select(seam => (moved[seam.Low], moved[seam.High])).ToArray();
+        _seams.Clear();
+        _seams.UnionWith(seams);
         Changed();
     }
 }

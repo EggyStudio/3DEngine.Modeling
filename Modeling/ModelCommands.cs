@@ -109,6 +109,7 @@ public sealed class ModelCommands
         yield return Operation("tube", "Adds a tube along a chain of points, round about each by its radius.", "<sides> [wrap <around> <along> [radius]] (<x y z radius>)...", makes: true);
         yield return Operation("select", "Selects faces, edges or vertices by what they are or where they lie.",
             "(all | none | invert | linked | [(add | remove)] (face (<face>)... | edge (<a b>)... | loop <a b> | ring <a b> | sharp <degrees> | <side> | box <x0 y0 z0 x1 y1 z1> | slot <slot>))");
+        yield return Operation("seam", "Marks the selected edges as seams, which an unwrap cuts along.", "[remove | clear]");
         yield return Operation("move", "Moves the selection.", Point);
         yield return Operation("rotate", "Turns the selection.", $"{Axis} <degrees> [at <x y z>]");
         yield return Operation("scale", "Scales the selection.", "(<factor> | <x y z>) [at <x y z>]");
@@ -145,7 +146,7 @@ public sealed class ModelCommands
         yield return Operation("cut", "Cuts a window, a door or a solid through the selected faces.", $"(window <width> <height> <along> <sill> | door <width> <height> <along> | {Solid})");
         yield return Operation("epsilon", "Sets how near a point is to a plane to lie in it.", "<distance>");
         yield return new("model.uv", "Shapes the selected faces' texture coordinates.",
-            "model.uv <name> (planar (<side> | <x y z>) | box | cylinder " + Axis + " [at <x y z>] | sphere [at <x y z>] | move <u v> | scale <s> [<t>] [each] | rotate <degrees> [each] | density <pixels> [<width>] | reset)",
+            "model.uv <name> (planar (<side> | <x y z>) | box | cylinder " + Axis + " [at <x y z>] | sphere [at <x y z>] | move <u v> | scale <s> [<t>] [each] | rotate <degrees> [each] | density <pixels> [<width>] | unwrap [<margin>] | pack [<margin>] | reset)",
             Uv);
         yield return Operation("slot", "Changes a material slot.",
             "(add <slot> | remove <slot> | rename <slot> <new> | color <slot> <r g b> [<a>] | (texture | normal-map | occlusion-map | metallic-roughness-map | emissive-map) <slot> (<path> | none) | emissive <slot> <r g b> | (metallic | roughness) <slot> <value>)");

@@ -244,6 +244,7 @@ public sealed partial class EditMesh
         _looks.RemoveRange(1, _looks.Count - 1);
         _selectedVertices.Clear();
         _selectedFaces.Clear();
+        _seams.Clear();
         Changed();
         Did("clear");
     }

@@ -278,6 +278,7 @@ public sealed partial class EditMesh
         copy._slots.AddRange(_slots);
         copy._looks.Clear();
         copy._looks.AddRange(_looks);
+        copy._seams.UnionWith(_seams);
         return copy;
     }
 

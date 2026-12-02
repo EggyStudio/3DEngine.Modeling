@@ -88,8 +88,8 @@ file starts with `model 1` and ends in `.model`.
 An engine's console takes the model commands from `ModelCommands`, made over a `ModelStore` of
 the engine's files and the engine's `IModelScene`, by registering every `ModelCommand` of
 `ModelCommands.All` under its name, its summary and its usage, and running a line with
-`ModelCommand.Run` or `ModelCommands.Run`. `ModelCommands.All` holds 58 commands, 11 that make,
-name, read, write, show and forget a model and one for each of the recipe's 47 operations, each
+`ModelCommand.Run` or `ModelCommands.Run`. `ModelCommands.All` holds 59 commands, 11 that make,
+name, read, write, show and forget a model and one for each of the recipe's 48 operations, each
 answering a `CommandAnswer` whose `Code` a console that names its failures takes as it is. A
 program names its own meshes in the store with `ModelStore.Name`, so they answer to the commands.
 
@@ -257,6 +257,7 @@ The operations and their lines are these.
 - `ramp <rise> <run> <width> [at <x y z>] [center]`, adds a ramp rising along Z.
 - `tube <sides> [wrap <around> <along> [radius]] (<x y z radius>)...`, adds a tube along a chain of points, round about each by its radius.
 - `select (all | none | invert | linked | [(add | remove)] (face (<face>)... | edge (<a b>)... | loop <a b> | ring <a b> | sharp <degrees> | <side> | box <x0 y0 z0 x1 y1 z1> | slot <slot>))`, selects faces, edges or vertices by what they are or where they lie, a ring being the band of faces between two loops, selected with their corners since the selection holds vertices.
+- `seam [remove | clear]`, marks the selected edges as seams, which an unwrap cuts along, takes the mark off them or takes every seam off.
 - `move <x y z>`, moves the selection.
 - `rotate (x | y | z | <ax ay az>) <degrees> [at <x y z>]`, turns the selection.
 - `scale (<factor> | <x y z>) [at <x y z>]`, scales the selection.
@@ -291,8 +292,18 @@ The operations and their lines are these.
 - `intersect (<path> [at <x y z>] | <solid line>...)`, keeps what both solids hold.
 - `cut (window <width> <height> <along> <sill> | door <width> <height> <along> | <solid line>...)`, cuts a window, a door or a solid through the selected faces.
 - `epsilon <distance>`, sets how near a point is to a plane to lie in it.
-- `uv (planar (<side> | <x y z>) | box | cylinder (x | y | z | <ax ay az>) [at <x y z>] | sphere [at <x y z>] | move <u v> | scale <s> [<t>] [each] | rotate <degrees> [each] | density <pixels> [<width>] | reset)`, shapes the selected faces' texture coordinates.
+- `uv (planar (<side> | <x y z>) | box | cylinder (x | y | z | <ax ay az>) [at <x y z>] | sphere [at <x y z>] | move <u v> | scale <s> [<t>] [each] | rotate <degrees> [each] | density <pixels> [<width>] | unwrap [<margin>] | pack [<margin>] | reset)`, shapes the selected faces' texture coordinates.
 - `slot (add <slot> | remove <slot> | rename <slot> <new> | color <slot> <r g b> [<a>] | (texture | normal-map | occlusion-map | metallic-roughness-map | emissive-map) <slot> (<path> | none) | emissive <slot> <r g b> | (metallic | roughness) <slot> <value>)`, changes a material slot.
+
+`uv unwrap` flattens each island of the selected faces, an island being the faces that meet along
+edges no seam lies on, with the border of the selection cutting as a seam does. Each island is
+mapped by the least squares conformal map, scaled to the area it has in square meters, turned to
+the narrowest box it fits in and packed in rows with the others by one factor into the unit square,
+a margin apart, which is a hundredth of the square unless one is given. A vertex a seam passes takes
+a place for each side, so a cylinder cut by one seam opens to a rectangle. A closed surface with no
+seam has no border to fix and is refused. `uv pack` packs the islands as their coordinates are,
+and `EditMesh.UvDensitySpread` reads the stretch of the selected faces as the most texels a meter
+over the fewest, one where they are even.
 
 A branch's tube meets its parent with its own wrap, and a caller keeps the picture's scale across the
 joint by giving the branch the whole count round nearest the parent's count times the branch's

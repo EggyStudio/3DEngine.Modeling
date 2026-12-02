@@ -50,6 +50,7 @@ public sealed class CommandUsageTests : IDisposable
             "model.select crate box 0 0 0 2 2 2", "model.select crate slot default", "model.select crate loop 0 1",
             "model.select crate add ring 0 1", "model.select crate face 0; model.select crate linked", "model.select crate remove sharp 45",
         ],
+        ["model.seam"] = ["model.select crate edge 0 1; model.seam crate", "model.select crate edge 0 1; model.seam crate remove", "model.seam crate clear"],
         ["model.move"] = ["model.move crate 0 1 0"],
         ["model.rotate"] = ["model.rotate crate y 90", "model.rotate crate x 90", "model.rotate crate z 90", "model.rotate crate 0 1 0 45 at 1 1 1"],
         ["model.scale"] = ["model.scale crate 2", "model.scale crate 1 2 1 at 0 0 0"],
@@ -107,6 +108,10 @@ public sealed class CommandUsageTests : IDisposable
             "model.uv crate cylinder 0 1 0 at 1 1 1", "model.uv crate sphere", "model.uv crate sphere at 1 1 1", "model.uv crate move 0.5 0.25",
             "model.uv crate scale 2", "model.uv crate scale 2 1 each", "model.uv crate rotate 30", "model.uv crate rotate 30 each",
             "model.uv crate density 256 512", "model.slot crate texture default textures/bricks.png; model.uv crate density 256",
+            "model.select crate +y; model.uv crate unwrap",
+            "model.select crate +y; model.uv crate unwrap 0.02",
+            "model.select crate +y; model.uv crate pack",
+            "model.select crate +y; model.uv crate pack 0.02",
             "model.uv crate reset",
         ],
         ["model.slot"] =

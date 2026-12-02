@@ -753,3 +753,20 @@ and 1 by 2 m, the loop of the top rim beveled by 0.15 in two segments leaves 50 
 5.96 of the 6 cubic meters, and a ring cut at 1 m slid by 0.5 lies at 1.5 m with the volume still 6.
 The commands are `select (loop | ring | sharp | linked)` and `slide`, the README's counts 58 and 47,
 the suite 213 with none skipped and the strict build clean, the capture in `.github/assets/readings`.
+
+Item 9, UV unwrapping, in one commit. Seams are a set of edges the mesh keeps, marked by `seam` on
+the selected edges, with `seam remove` and `seam clear`, carried through compaction, joins and
+copies. `uv unwrap [<margin>]` takes the selected faces, cuts them along the seams into islands,
+flattens each by least squares conformal mapping solved by conjugate gradients in double precision,
+scales each to its area in space and packs them in the unit square, each turned to the least
+rectangle that holds it and placed on shelves at one common scale with the margin between them.
+`uv pack` packs the islands as they stand. A closed island, which no seam opens, is refused and the
+mesh left as it was, as is a margin outside 0 up to under 0.5. `UvDensitySpread` reads the largest
+over the smallest texel density across the faces, 1 for none. A cylinder of 12 sides with one seam
+unwraps to a rectangle of aspect pi at a spread of 1.00, where the box projection reads 1.07, and a
+box with its 12 edges seamed packs six islands apart at one density. A conformal map keeps angles
+and not areas, so a tapering bent horn, which cannot be flattened without stretching, reads 1.80
+unwrapped against 17.71 for one projection from the front; the box projection of the same horn
+reads 1.24, lower because its faces are cut apart and the spread does not see the cuts, which the
+checker does. The capture is in `.github/assets/readings`. The commands are 59 and 48 in the
+README, the suite 228 with none skipped and the strict build clean.

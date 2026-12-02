@@ -19,6 +19,7 @@ string DefaultSlot = "default";                          // The name of the firs
 string Extension = ".model";                             // What a recipe's file name ends in
 string Header = "model 1";                               // The line a recipe's file starts with, its form and the form's version
 float DefaultSmoothAngle = 30f;                          // The angle a face is smoothed across when none is named, thirty degrees, so a cylinder of twelve sides or more is drawn round and a box's edges stay sharp
+float DefaultMargin = 0.01f;                             // The margin an unwrap and a pack keep by default, a hundredth of the square
 EditMesh(IModelFiles? files = null);                     // Makes an empty mesh, which reads and writes through the files given
 float BooleanEpsilon { get; }                            // How near a point is to a plane to lie in it, for the booleans, and ten times it how near two points are to be one
 IModelFiles Files { get; }                               // What the mesh reads and writes, its recipe's file and the files its lines name, which every mesh it makes in a join or a boolean shares
@@ -41,6 +42,7 @@ string RecipeText { get; }                               // The recipe as the te
 int SelectedVertexCount { get; }                         // How many vertices are selected, the corners of the selected faces among them
 int SelectedFaceCount { get; }                           // How many faces are selected
 int SelectedEdgeCount { get; }                           // How many edges are selected, which is those whose two ends are
+int SeamCount { get; }                                   // How many of the mesh's edges are marked as seams
 void Bevel(float width, int segments = 1);               // Cuts each selected edge back by a width into a band of faces, round across in a number of segments, and closes each corner with one face
 void Epsilon(float distance);                            // Sets how near a point is to a plane to lie in it, for the booleans, above zero and up to a centimeter
 void Union(string pathOrSolid, Vector3 at = default);    // Joins another solid into this one where they overlap, a model's recipe file moved by an offset or a solid primitive's line
@@ -142,6 +144,13 @@ void Grid(float step);                                   // Sets the grid step S
 void Snap();                                             // Puts each selected vertex on the nearest point of the grid, a coordinate halfway between two steps going to the one further from zero
 void Material(string slot);                              // Puts the selected faces in a material slot, which is made where the mesh has none of that name
 void Shade(bool smooth, float degrees = 30f);            // Draws the selected faces smoothed into one another up to an angle between two faces, so a cylinder's sides are round and its ends stay flat, or flat
+bool IsSeam(int a, int b);                               // Whether the edge between two vertices is marked as a seam
+void MarkSeams();                                        // Marks the selected edges as seams, which an unwrap does not carry a face across
+void UnmarkSeams();                                      // Takes the seams off the selected edges
+void ClearSeams();                                       // Takes every seam off the mesh
+float UvDensitySpread();                                 // How much the selected faces' coordinates stretch against one another, the most texels a meter a face has over the fewest, one where they are even
+void UvUnwrap(float margin = 0.01f);                     // Flattens each island of the selected faces the seams cut, and packs the islands into the unit square
+void UvPack(float margin = 0.01f);                       // Packs the islands of the selected faces, as their coordinates are, into the unit square
 Vector2[] UvsOf(int face);                               // The texture coordinates of a face's corners, in their order, its own or the world-aligned default
 bool HasOwnUvs(int face);                                // Whether a face has texture coordinates of its own, given by a uv operation, rather than the world-aligned default
 void UvPlanar(Vector3 facing);                           // Gives the selected faces coordinates by a planar projection along a direction, in meters
