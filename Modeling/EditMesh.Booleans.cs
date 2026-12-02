@@ -257,16 +257,73 @@ public sealed partial class EditMesh
         return longest == 0 ? 0 : Newell(corners).Length() / 2 / longest;
     }
 
+    // A face that is already one convex polygon in one plane goes to the partition whole, so a
+    // cylinder's cap of two thousand sides is one polygon cut by the planes it crosses and not
+    // two thousand triangles, whose thinnest lie within the join's distance of the chord beside
+    // them and are welded into it. A face that turns back on itself, has a corner out of its
+    // plane or is not simple is cut into triangles as before, and so is a face thinner than the
+    // epsilon.
+    private static (Csg.Point[] Points, Csg.Plane Plane)? Whole(Csg.Point[] points, double epsilon)
+    {
+        var count = points.Length;
+        if (count < 4) return null;
+
+        double x = 0, y = 0, z = 0;
+        for (int i = 0; i < count; i++)
+        {
+            var (a, b) = (points[i], points[(i + 1) % count]);
+            x += (a.Y - b.Y) * (a.Z + b.Z);
+            y += (a.Z - b.Z) * (a.X + b.X);
+            z += (a.X - b.X) * (a.Y + b.Y);
+        }
+
+        var normal = new Csg.Point(x, y, z);
+        if (normal.Length < 1e-12) return null;
+        normal = normal.Unit;
+
+        var turned = 0.0;
+        for (int i = 0; i < count; i++)
+        {
+            var (a, b, c) = (points[i], points[(i + 1) % count], points[(i + 2) % count]);
+            var (before, after) = (b - a, c - b);
+            if (before.Length < epsilon || after.Length < epsilon) return null;
+
+            // How far the corner lies to the right of the line from the one before to the one
+            // after, a reflex corner or one that doubles back, beyond the epsilon.
+            var turn = Csg.Point.Dot(Csg.Point.Cross(before, after), normal);
+            if (turn < -epsilon * (c - a).Length) return null;
+            turned += Math.Atan2(turn, Csg.Point.Dot(before, after));
+        }
+
+        // Once round, and not twice as a star does.
+        if (Math.Abs(turned - 2 * Math.PI) > 1e-3) return null;
+
+        var offset = Csg.Point.Dot(normal, points[0]);
+        foreach (var point in points)
+            if (Math.Abs(Csg.Point.Dot(normal, point) - offset) > epsilon) return null;
+
+        var longest = 0.0;
+        for (int i = 0; i < count; i++) longest = Math.Max(longest, (points[(i + 1) % count] - points[i]).Length);
+        if (new Csg.Point(x, y, z).Length / 2 / longest < epsilon) return null;
+        return (points, new Csg.Plane(normal, offset));
+    }
+
     private static IEnumerable<Csg.Polygon> Polygons(EditMesh mesh, bool second)
     {
         foreach (var face in mesh._faces)
         {
+            var source = new Csg.Source(mesh._slots[face.Slot], face.Smooth, second, mesh._looks[face.Slot], mesh.FitOf(face));
+            if (Whole(face.Corners.Select(corner => mesh._positions.Exact(corner)).ToArray(), (double)mesh.BooleanEpsilon) is { } whole)
+            {
+                yield return new Csg.Polygon(whole.Points, source, whole.Plane);
+                continue;
+            }
+
             var points = face.Corners.Select(corner => mesh._positions[corner]).ToArray();
             // The shortest diagonal at each ear, since the first ear of a front with many windows
             // cuts it into long thin triangles, whose crossings with a later cut are off their
             // lines.
             var triangles = EarClipping.Cut(points, mesh.Newell(face.Corners), shortest: true);
-            var source = new Csg.Source(mesh._slots[face.Slot], face.Smooth, second, mesh._looks[face.Slot], mesh.FitOf(face));
             for (int t = 0; t < triangles.Length; t += 3)
             {
                 // The corners as the mesh keeps them, in doubles, the floats choosing the triangles

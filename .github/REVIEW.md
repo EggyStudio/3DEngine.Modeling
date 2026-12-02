@@ -841,3 +841,24 @@ before and 319 after at 2,000 and 3,933 at 5,000, and a sphere of 37,000 faces h
 tests hold the volume and not the closing for the cylinder. The tests are `ScaleTests`, a
 triangulation, a cylinder and a sphere on a small stack, with budgets of 30 s that the old code did
 not meet and, for the stack, did not survive.
+
+Item 13, the cylinder's cap, in one commit. The cause was read on cylinders of 1,000, 2,000 and
+5,000 sides, and it is neither the tree splitting the cap nor the tolerance of the mend alone, but
+the cut before the tree. Each cap was ear-cut into triangles before the boolean, and the cut of a
+convex polygon of n corners by the shortest diagonal halves it again and again, so its long
+triangles have a chord spanning many sides, whose middle lies nearer the chord than the join's
+distance of 0.0001 once the sides are short enough. The mend then put the rim's own corners into
+those chords, which made loops that go out along a chord and back along the rim, and the join left
+slivers with a vertex twice whose edges have no partner, 40 of them at 2,000 sides. Open edges were
+0 at 500 sides, 4 at 1,000 and 319 at 2,000. A face that is already one convex polygon in one plane
+goes to the tree whole, with its plane taken from the sum of its edges and not from its first
+three corners, which for a cap of thousands of sides lie nearly on one line. A face that turns
+back, has a corner out of its plane or is thinner than the epsilon is cut as before. After, the
+result has 0 open edges at 500, 1,000, 2,000, 5,000 and 20,000 sides, and the cap of the cut at
+5,000 is 2 faces where it was thousands of pieces. The test at 20,000 sides takes 12 s in a debug
+build, against the budget of 30 s. The suite of 254 had no result move, so no pinned mesh changed in its vertices, faces or
+volume, and the strict build is clean. The tests are one theory, `ScaleTests`, at 1,000, 5,000 and
+20,000 sides, holding 0 open edges, the volume and the budget, and the capture of the cut at 5,000
+is in `.github/assets/readings`. The sphere of 37,000 faces that item 12's Reply says has 3 open
+edges was not measured again. The quadratic chain of a convex solid's tree stays as item 12's
+Reply records it.

@@ -34,9 +34,15 @@ with four windows, a railing on a balcony slab, a gable roof and a torus wreath 
 its door, and a tower of a 12-sided cylinder under a cone, a sphere finial, a ramp and two columns
 each topped with a sphere.
 
+![](.github/assets/readings/2026-12-02-item-13-cylinder-cut.webp)
+Three panels of a cylinder of 1 m radius and 5,000 sides cut through its middle by a box of 0.4 by
+0.4 m: the solid from above and the side, 5,002 faces before and 4,915 after, 0 open edges and its
+volume 3.1416 to 2.9816 cubic meters, then its top cap from above as 2 faces, and the 0.4 m square
+hole in it.
+
 Commits that day
 
-- `ffcba54` A boolean's ear cut, mend, grouping and join no longer grow with the square or cube of
+- `349ac95` A boolean's ear cut, mend, grouping and join no longer grow with the square or cube of
   the count, and its tree no longer recurses.
 - `66c7618` Sphere, torus, capsule, column, roof and railing join the primitives, with a street of
   three houses built from recipe lines alone.

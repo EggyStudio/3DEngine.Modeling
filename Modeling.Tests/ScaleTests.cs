@@ -38,20 +38,23 @@ public sealed class ScaleTests
         Assert.True(clock.ElapsedMilliseconds < Budget, $"the cut took {clock.ElapsedMilliseconds} ms");
     }
 
-    [Fact]
-    public void A_Box_Cut_Through_A_Cylinder_Of_Five_Thousand_Sides_Is_Done_Within_Its_Budget()
+    [Theory]
+    [InlineData(1000)]
+    [InlineData(5000)]
+    [InlineData(20000)]
+    public void A_Box_Cut_Through_A_Cylinder_Leaves_Every_Edge_With_Two_Faces_Within_Its_Budget(int sides)
     {
         var mesh = new EditMesh();
-        mesh.Cylinder(1, 1, 5000);
+        mesh.Cylinder(1, 1, sides);
         var volume = mesh.Volume;
 
         var clock = Stopwatch.StartNew();
         mesh.Subtract("box 0.4 3 0.4 at 0.8 -1 0.8");
         clock.Stop();
 
-        // The box takes its 0.4 by 0.4 from the whole of the cylinder's height of one. Whether the
-        // mesh is closed is not asked, since a cylinder of more than a thousand sides leaves edges
-        // open at the cap, which the boolean did before it was fast.
+        // The box takes its 0.4 by 0.4 from the whole of the cylinder's height of one, and each
+        // edge of what is left, the cap's rim among them, has one face on each side.
+        Assert.Equal(0, mesh.OpenEdges);
         Assert.Equal(volume - 0.16f, mesh.Volume, Close);
         Assert.True(clock.ElapsedMilliseconds < Budget, $"the boolean took {clock.ElapsedMilliseconds} ms");
     }
