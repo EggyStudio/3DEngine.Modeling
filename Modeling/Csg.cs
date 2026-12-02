@@ -90,7 +90,7 @@ internal static class Csg
         /// </summary>
         public void Split(Polygon polygon, double epsilon, List<Polygon> coplanarFront, List<Polygon> coplanarBack, List<Polygon> front, List<Polygon> back)
         {
-            var kinds = new int[polygon.Points.Length];
+            Span<int> kinds = polygon.Points.Length <= 64 ? stackalloc int[polygon.Points.Length] : new int[polygon.Points.Length];
             var all = 0;
             for (int i = 0; i < kinds.Length; i++)
             {
@@ -179,24 +179,48 @@ internal static class Csg
         /// </summary>
         public void Invert()
         {
-            foreach (var polygon in _polygons) polygon.Flip();
-            _plane?.Flip();
-            _front?.Invert();
-            _back?.Invert();
-            (_front, _back) = (_back, _front);
+            var pending = new Stack<Node>();
+            pending.Push(this);
+            while (pending.Count > 0)
+            {
+                var node = pending.Pop();
+                foreach (var polygon in node._polygons) polygon.Flip();
+                node._plane?.Flip();
+                (node._front, node._back) = (node._back, node._front);
+                if (node._front is not null) pending.Push(node._front);
+                if (node._back is not null) pending.Push(node._back);
+            }
         }
 
         /// <summary>The parts of polygons outside this tree's solid.</summary>
+        /// <remarks>
+        /// A convex solid's tree is a chain as long as it has polygons, so this and the other walks
+        /// of the tree keep their own stack and never recurse, or twenty thousand polygons would
+        /// overflow the stack of a thread that has the platform's smallest.
+        /// </remarks>
         public List<Polygon> Clip(List<Polygon> polygons)
         {
             if (_plane is null) return [.. polygons];
-            var front = new List<Polygon>();
-            var back = new List<Polygon>();
-            foreach (var polygon in polygons) _plane.Split(polygon, _epsilon, front, back, front, back);
-            if (_front is not null) front = _front.Clip(front);
-            back = _back is not null ? _back.Clip(back) : [];
-            front.AddRange(back);
-            return front;
+            var kept = new List<Polygon>();
+            var pending = new Stack<(Node Node, List<Polygon> Polygons)>();
+            pending.Push((this, polygons));
+            while (pending.Count > 0)
+            {
+                var (node, here) = pending.Pop();
+                var front = new List<Polygon>();
+                var back = new List<Polygon>();
+                foreach (var polygon in here) node._plane!.Split(polygon, node._epsilon, front, back, front, back);
+
+                // What lies behind a node with nothing behind it is inside the solid and is
+                // dropped, and what lies in front of one with nothing in front of it is kept as it
+                // is. The back goes on the stack first so the front is finished first, as the order
+                // of the result has always been.
+                if (node._back is not null && back.Count > 0) pending.Push((node._back, back));
+                if (node._front is null) kept.AddRange(front);
+                else if (front.Count > 0) pending.Push((node._front, front));
+            }
+
+            return kept;
         }
 
         /// <summary>
@@ -204,16 +228,30 @@ internal static class Csg
         /// </summary>
         public void ClipTo(Node other)
         {
-            _polygons = other.Clip(_polygons);
-            _front?.ClipTo(other);
-            _back?.ClipTo(other);
+            var pending = new Stack<Node>();
+            pending.Push(this);
+            while (pending.Count > 0)
+            {
+                var node = pending.Pop();
+                node._polygons = other.Clip(node._polygons);
+                if (node._back is not null) pending.Push(node._back);
+                if (node._front is not null) pending.Push(node._front);
+            }
         }
 
         public List<Polygon> All()
         {
-            var all = new List<Polygon>(_polygons);
-            if (_front is not null) all.AddRange(_front.All());
-            if (_back is not null) all.AddRange(_back.All());
+            var all = new List<Polygon>();
+            var pending = new Stack<Node>();
+            pending.Push(this);
+            while (pending.Count > 0)
+            {
+                var node = pending.Pop();
+                all.AddRange(node._polygons);
+                if (node._back is not null) pending.Push(node._back);
+                if (node._front is not null) pending.Push(node._front);
+            }
+
             return all;
         }
 
@@ -222,13 +260,19 @@ internal static class Csg
         /// </summary>
         public void Build(List<Polygon> polygons)
         {
-            if (polygons.Count == 0) return;
-            _plane ??= polygons[0].Plane.Clone();
-            var front = new List<Polygon>();
-            var back = new List<Polygon>();
-            foreach (var polygon in polygons) _plane.Split(polygon, _epsilon, _polygons, _polygons, front, back);
-            if (front.Count > 0) (_front ??= new Node(_epsilon)).Build(front);
-            if (back.Count > 0) (_back ??= new Node(_epsilon)).Build(back);
+            var pending = new Stack<(Node Node, List<Polygon> Polygons)>();
+            pending.Push((this, polygons));
+            while (pending.Count > 0)
+            {
+                var (node, here) = pending.Pop();
+                if (here.Count == 0) continue;
+                node._plane ??= here[0].Plane.Clone();
+                var front = new List<Polygon>();
+                var back = new List<Polygon>();
+                foreach (var polygon in here) node._plane.Split(polygon, node._epsilon, node._polygons, node._polygons, front, back);
+                if (back.Count > 0) pending.Push((node._back ??= new Node(node._epsilon), back));
+                if (front.Count > 0) pending.Push((node._front ??= new Node(node._epsilon), front));
+            }
         }
     }
 

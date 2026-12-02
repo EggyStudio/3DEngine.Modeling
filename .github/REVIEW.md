@@ -147,6 +147,15 @@ pointer. One commit an engine, after item 3's first part.
     both unmeasured past a few hundred; timings at a thousand, five thousand and twenty thousand,
     and the mend where one is worse than the count times its log. One commit.
 
+13. **The boolean closes a cylinder's cap at any count of sides.** Chosen on 2026-12-02 from item
+    12's reading. A cylinder of more than a thousand sides cut by a box leaves open edges at its
+    cap, as it did before item 12; the cause is read on a cylinder of 1,024 and 4,096 sides, whether
+    the cap's polygon is split by the tree's planes into pieces the join loses or the mend's
+    tolerance lets slip at the cap's rim, and the mend holds the result closed, read by a test that
+    every edge of the result has two faces at 1,000, 5,000 and 20,000 sides and a capture of the cut
+    at 5,000. The convex-solid tree's quadratic chain stays as recorded under item 12 until a host
+    needs more than about twenty thousand faces in one operand. One commit.
+
 ## Verdicts
 
 None yet.
@@ -805,3 +814,30 @@ the reason. The capture is a street of three houses, a cottage, a townhouse and 
 38 recipe lines and nothing else, 647 faces, with windows and doors cut through walls, roofs set on
 top and railings on the balconies. It is in `.github/assets/readings`. The commands are 65 and 54
 in the README, the suite is 251 with none skipped and the strict build clean.
+
+Item 12, the scale timings, in one commit. Measured in a release build on a thread of one megabyte
+of stack, the cylinder is a box cut through a cylinder of that many sides, a face of that many
+corners at each cap, and the sphere is a box cut through one of about that many faces. Before, a
+cylinder of 1,000 sides took 5.5 s, most of it the ear cut, which is cubic in a face's corners, and
+a sphere of 90,000 faces took 255 s. After, the cylinder of 1,000 sides takes 0.4 s, of 5,000 0.6 s
+and of 20,000 2.7 s, triangulating one takes 0.06, 0.24 and 1.0 s, and the sphere of about 1,000,
+5,000 and 20,000 faces takes 0.05, 0.16 and 1.8 s. Four parts were worse than the count times its
+log. The ear cut keeps each corner's state, an ear or not and the corner that stopped it, looks
+again only at the corners beside a cut and those it stopped, holds the ears in a queue by the same
+rule and finds the points inside a triangle through a grid, which on 6,000 random, star-shaped and
+degenerate polygons gives the same triangles as the old cut. The mend that puts a point onto an edge
+it lies along looked at every point for every edge, and looks in a grid of cells round the edge. The
+grouping of pieces by plane compared each with every group made, and compares it with the groups in
+the cells beside its own. The join restarted its search and rebuilt its table after every join, and
+keeps the table and goes on. The boolean's tree is the part left worse than linear: a convex solid's
+tree is a chain as long as it has triangles, so it takes the square of them, 0.16 s at 5,000 faces
+and 1.8 s at 20,000, and the sphere of 90,000 faces takes 90 s where it took 255 s. It also recursed
+as deep as the chain, which overflowed a thread of 256 KB at 10,000 faces and one of a megabyte at
+20,000, the smallest a platform gives; each walk of the tree keeps its own stack. The faces,
+volumes and open edges come out the same as before for cylinders up to 1,000 sides and spheres up to
+90,000 faces, and at 2,000 sides they differ for the better. Not changed and worth a ruling: a
+cylinder of more than 1,000 sides is left with open edges at its cap by the boolean, 4 at 1,000, 788
+before and 319 after at 2,000 and 3,933 at 5,000, and a sphere of 37,000 faces has 3, so the new
+tests hold the volume and not the closing for the cylinder. The tests are `ScaleTests`, a
+triangulation, a cylinder and a sphere on a small stack, with budgets of 30 s that the old code did
+not meet and, for the stack, did not survive.

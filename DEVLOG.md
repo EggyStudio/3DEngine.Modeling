@@ -36,6 +36,10 @@ each topped with a sphere.
 
 Commits that day
 
+- `ffcba54` A boolean's ear cut, mend, grouping and join no longer grow with the square or cube of
+  the count, and its tree no longer recurses.
+- `66c7618` Sphere, torus, capsule, column, roof and railing join the primitives, with a street of
+  three houses built from recipe lines alone.
 - `6d63aff` A mesh written as glTF reads back with its faces, seams and tangents kept, joined by
   plane only where a file names none.
 - `c209185` Seams cut a selection into islands that an unwrap flattens and a pack lays out in the
