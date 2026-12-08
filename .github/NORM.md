@@ -66,7 +66,8 @@ review.
 is checked with no request made.** By review.
 
 **N 4.7 A document or a comment a contributor reads names no one who decided, no owner and no
-session.** Documents speak for the module. By review.
+session.** Documents speak for the module. No file and no picture names the machine a session works
+on by its GPU's or its CPU's model, a figure giving its device by role. By review.
 
 **N 4.8 A picture a session makes while it works, a reading, a pair before and after a mend or a
 capture sent to the owner, is saved in the repository in the commit of the work it belongs to.** The
@@ -201,7 +202,7 @@ standing no longer than fifteen minutes in thirty while a shared job of another 
 a series of two hours kept two sessions' suites from starting on 2026-11-17. A program that holds
 over 1.5 GiB of the card's memory, a large scene's among them, takes the lock exclusive as well,
 with no quiet wait before it and held no longer than ten minutes, since two such programs side by
-side overfill the 8 GB. A session whose wait grows long tells the reviewing session in a line, which
+side overfill the GPU's memory. A session whose wait grows long tells the reviewing session in a line, which
 gives the order, an engine's illumination read first. By review.
 
 The Tools module's `scripts/gpu.py` is the one gate for this lock, and no session writes its own or
