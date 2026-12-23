@@ -172,6 +172,41 @@ pointer. One commit an engine, after item 3's first part.
     slot, and that thirty thousand quads add in linear time. Vegetation's leaf cards and frond
     strips take it. One commit.
 
+16. **A mannequin from its measures.** Noted on 2026-12-23 and parked: no one starts it until it is
+    asked for. `EditMesh.Mannequin` makes a standing figure as `Sphere` makes a sphere: from
+    numbers, with no file loaded. The form is a wooden artist's mannequin, with
+    https://blendswap.com/blend/27747 (CC0 1.0 by its page) as the reference for its look and its
+    default proportions alone. None of its vertices, textures or files come into the repository.
+
+    The measures are a record with a default for each, so the call alone gives an adult 1.8 m tall.
+    The height is in meters and every other length is a share of it, so a change of height alone
+    scales the whole figure: the head, the neck, the torso, the widths of shoulders, chest, waist
+    and hips, the upper arm, the forearm, the hand, the foot, and the knee's place along the leg.
+    The legs take what head, neck and torso leave, so the figure is always as tall as asked. Three
+    more numbers: the girth, which thickens limbs and torso without moving a joint; the arms' angle
+    from the body, 0 hanging and 90 straight out; and the head's roundness. A second named set gives
+    a child, with its larger head and shorter legs. The detail is `rings` and `sides` as on
+    `Sphere`, the default under 3,000 triangles.
+
+    The parts are the head as an egg, the neck, chest, waist and hips, and on each side the upper
+    arm, forearm, hand, thigh, shin and foot, with a ball at every joint between them. There are no
+    fingers and no face. Each part is a closed form made by the lathe that `Sphere` and `Capsule`
+    use, flattened along one axis where the body is flat. The balls take a slot of their own, so a
+    host can color them apart. The figure stands on the ground with `at` between its feet, facing
+    along +Z.
+
+    The call gives back its joints too, each with a name, a parent, a place and the faces that move
+    with it. Every part follows one joint whole, as wood does, so a host poses the figure or binds a
+    skeleton without blended weights. A recipe line `mannequin` names the measures that differ from
+    their defaults.
+
+    Tests: the figure is as tall as asked at 0.5, 1.8 and 4 m with its feet at zero; every part is
+    closed; the left mirrors the right; each measure moves the extent it names; no gap opens at a
+    joint with every measure at half and at twice its default; a measure not above zero, or a head,
+    neck and torso that leave the legs nothing, is refused as `Sphere` refuses a radius; the recipe
+    written and read gives the same mesh. A sheet shows the default, the child, a tall thin figure,
+    a broad one, one with the arms out and the least detail. The README gains the call. One commit.
+
 ## Verdicts
 
 None yet.

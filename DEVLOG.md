@@ -48,6 +48,8 @@ there, and one of them at 0.0004 m across with the faces round it.
 
 Commits that day
 
+- `8e4935e` The edit mesh adds a face from its corner places, texture coordinates and slot, sharing
+  equal corners.
 - `0f3e252` A thin face is kept where solid faces lie across its edges, so no edge is left with one
   face.
 - `b1834ac` A cylinder cut by a box keeps its cap closed at any count of sides, since a convex face
